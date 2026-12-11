@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.9.13] - 2026-12-11
+
+### Added
+- **`tdd` 설정이 `"auto"`를 받는다.** `fg-config tdd auto`(또는 "TDD 자동")로 두면 `fg-ask`가 작업마다 "TDD로?"를 묻지 않고, 물었다면 추천했을 답을 골라 진행 중 그릴링 질문 안에 이유와 함께 한 줄로 알린다(사용자가 뒤집을 수 있음). plan 마커는 여전히 `on|off`만 담아 statusline·plan-lint 등 스크립트는 불변이다. `true`/`false`는 종전대로 묻고 키가 없으면 `false`. `fg-loop`도 `auto`면 작업마다 같은 판정으로 기록한다. ADR-0008 개정.
+
 ## [0.9.12] - 2026-11-04
 
 ### Fixed
