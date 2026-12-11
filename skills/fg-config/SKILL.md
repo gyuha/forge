@@ -1,6 +1,6 @@
 ---
 name: fg-config
-description: "Unified settings surface for forge — every key in .forge/config.json: `simple` (auto-seal — fg-run verifies then seals in the same turn, no questions), `eco` (sonnet-capped subagents + ECO.md discipline), `tdd` (test-first default), `driveCommit`/`driveCommitMessage`, `defaultBranch`, `monitorRetention`. `fg-config` (no arg) shows all and offers changes via a menu; `fg-config <key> <value>` sets one directly. Outside the loop. Use in contexts like 'forge config', '설정', 'simple mode', '심플 모드', 'eco on', 'eco off', '에코 모드', 'tdd on', 'tdd off', 'TDD 켜', 'TDD 꺼'."
+description: "Unified settings surface for forge — every key in .forge/config.json: `simple` (auto-seal — fg-run verifies then seals in the same turn, no questions), `eco` (sonnet-capped subagents + ECO.md discipline), `tdd` (test-first default), `driveCommit`/`driveCommitMessage`, `defaultBranch`, `monitorRetention`. `fg-config` (no arg) shows all and offers changes via a menu; `fg-config <key> <value>` sets one directly. Outside the loop. Use in contexts like 'forge config', '설정', 'simple mode', '심플 모드', 'eco on', 'eco off', '에코 모드', 'tdd on', 'tdd off', 'tdd auto', 'TDD 켜', 'TDD 꺼', 'TDD 자동'."
 ---
 
 # fg-config — forge's settings surface (outside the loop)
@@ -19,10 +19,10 @@ This is **not** a stage of the forge loop. It is the **single entry point for ev
 
 ## What it does
 
-- **`fg-config` (no argument)** → render the current value of every key below as a small table (key · value · one-line meaning), then **offer changes interactively** via the host's `structured_choice` (e.g. `AskUserQuestion`, multi-select): toggle options for the boolean keys (`simple` · `eco` · `tdd`) plus a "leave as is" option; the auto-provided free-text entry ("Other") is the route for the value-typed keys (`driveCommit true`, `driveCommitMessage <template>`, `defaultBranch <name>`, `monitorRetention keep|delete` — each still validated against its contract below, `defaultBranch` keeping its confirm-first warning). Apply exactly what the user picks — a picked boolean flips and saves, "leave as is" changes nothing. This menu is a deliberately retained selection (the same family as fg-run's backlog menu), **not** a loop handoff — ADR-0015's statement-form rule governs handoffs, not settings menus. When `structured_choice` is `false` or the host is unknown, print the table and accept one typed `<key> <value>` instead.
+- **`fg-config` (no argument)** → render the current value of every key below as a small table (key · value · one-line meaning), then **offer changes interactively** via the host's `structured_choice` (e.g. `AskUserQuestion`, multi-select): toggle options for the boolean keys (`simple` · `eco` · `tdd`), a `tdd auto` option, plus a "leave as is" option; the auto-provided free-text entry ("Other") is the route for the value-typed keys (`driveCommit true`, `driveCommitMessage <template>`, `defaultBranch <name>`, `monitorRetention keep|delete` — each still validated against its contract below, `defaultBranch` keeping its confirm-first warning). Apply exactly what the user picks — a picked boolean flips and saves (a `tdd` toggle from `"auto"` sets `false`), `tdd auto` saves `"auto"`, "leave as is" changes nothing. This menu is a deliberately retained selection (the same family as fg-run's backlog menu), **not** a loop handoff — ADR-0015's statement-form rule governs handoffs, not settings menus. When `structured_choice` is `false` or the host is unknown, print the table and accept one typed `<key> <value>` instead.
 - **`fg-config <key>`** → report that key's current value and its one-line meaning. Change nothing.
 - **`fg-config <key> <value>`** → validate the value against the key's contract below, write it (read → set the one key → write back, **preserving all other keys**; keep the JSON valid; create the file lazily on first write), and state the new value in one line. Unknown key → list the valid keys and stop; invalid value → state the contract and stop.
-- Bare toggle phrasings route here: "eco on" = `fg-config eco true`, "TDD 꺼" = `fg-config tdd false`, "simple on" = `fg-config simple true`, and so on.
+- Bare toggle phrasings route here: "eco on" = `fg-config eco true`, "TDD 꺼" = `fg-config tdd false`, "TDD 자동" = `fg-config tdd auto`, "simple on" = `fg-config simple true`, and so on.
 
 ## The keys and their contracts
 
@@ -30,7 +30,7 @@ This is **not** a stage of the forge loop. It is the **single entry point for ev
 |---|---|---|
 | `simple` | boolean, default `false` | Auto-seal mode — see below |
 | `eco` | boolean, default `false` | Economical delegated execution — see below |
-| `tdd` | boolean, default `false` | Test-first default for new tasks — see below |
+| `tdd` | `true`, `false`, or `"auto"`, default `false` | Test-first default for new tasks — see below |
 | `driveCommit` | **strict boolean**, default `false` | Per-task local commit in unattended drives |
 | `driveCommitMessage` | string, optional | Template for that commit message |
 | `monitorRetention` | `delete` or `keep`, initially unset | Session-summary retention; ask on first monitor launch |
@@ -55,6 +55,8 @@ fg-map is out of scope — degrading map quality degrades design quality (ADR-00
 ### `tdd` — test-first default (ADR-0008)
 
 A team-shared default, not a per-task lock: fg-ask reads it as the default when asking, at the start of grilling, whether to build the task test-first, and records `<!-- tdd: on|off -->` on the plan; fg-run runs a plan test-first when its marker is on. Toggling takes effect on the **next** fg-ask — already-planned tasks keep their marker.
+
+`"auto"` drops the per-task question: fg-ask picks the answer it would have recommended, states it in one line with the reason inside the grilling question in progress (the user can overrule it), and records `on` or `off` — the plan marker never carries `auto`. `true`/`false` keep asking with that value as the default; an absent key is `false` (ADR-0008, amended 2026-12-11).
 
 ### `driveCommit` / `driveCommitMessage` — unattended-drive commits
 

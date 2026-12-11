@@ -108,7 +108,7 @@ flowchart TD
 | 키 | 타입 / 기본값 | 한 줄 요약 |
 | --- | --- | --- |
 | `eco` | boolean / `false` | 위임 서브에이전트를 sonnet으로 캡 + 코드 단순성·간결 출력 규율 + 작업 종료 요약 표 |
-| `tdd` | boolean / `false` | fg-ask가 작업마다 "TDD로?"를 물을 때의 기본 답(계획의 marker가 켜지면 fg-run이 test-first) |
+| `tdd` | `true`·`false`·`"auto"` / `false` | fg-ask가 작업마다 "TDD로?"를 물을 때의 기본 답(계획의 marker가 켜지면 fg-run이 test-first). `"auto"`면 묻지 않고 추천 답을 골라 이유와 함께 한 줄로 알린다 |
 | `driveCommit` | **엄격 불리언** / `false` | 무인 주행이 작업을 봉인할 때마다 로컬 커밋(push 없음, 롤백 지점용) |
 | `driveCommitMessage` | string / 없음 | 그 커밋 메시지 템플릿. 치환자는 `{title}`·`{slug}`·`{task}` 셋뿐 |
 | `defaultBranch` | string / `main` | forge 루트가 최상위 `.forge/`인 브랜치(그 외는 `.forge/branch/<브랜치>/`) |

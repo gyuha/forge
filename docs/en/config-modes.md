@@ -108,7 +108,7 @@ This page details only `simple` for now. The rest are covered in [Skills in deta
 | Key | Type / default | One-line summary |
 | --- | --- | --- |
 | `eco` | boolean / `false` | Caps delegated subagents at sonnet + code-simplicity and terse-output discipline + the task-end summary table |
-| `tdd` | boolean / `false` | The default answer when fg-ask asks "test-first for this task?" (when the plan's marker is on, fg-run runs test-first) |
+| `tdd` | `true`·`false`·`"auto"` / `false` | The default answer when fg-ask asks "test-first for this task?" (when the plan's marker is on, fg-run runs test-first). With `"auto"` it does not ask — it picks the recommended answer and states it in one line with the reason |
 | `driveCommit` | **strict boolean** / `false` | A local commit each time an unattended drive seals a task (never a push — a rollback point) |
 | `driveCommitMessage` | string / none | The template for that commit message. The only placeholders are `{title}`, `{slug}`, `{task}` |
 | `defaultBranch` | string / `main` | The branch whose forge root is the top-level `.forge/` (every other branch gets `.forge/branch/<branch>/`) |

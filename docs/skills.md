@@ -140,7 +140,7 @@ forge 출력은 자기 어휘를 독자가 안다고 가정해 왔다 — `verif
 
 **`simple` — 자동 봉인 모드(신설, ADR `260905-212045`).** `simple: true`면 fg-run이 UAT(검증) 후 같은 턴에 `fg-done`을 무인 봉인으로 부른다 — 회고는 봉인이 판정하고(건너뛰거나 자동 회고 로그) 승급 질문 없이 `fg-learn` 일괄 승급으로 미룬다(검증 게이트는 불가침). 흐름 비교표·다이어그램·켜고 끄는 기준은 [설정 모드 가이드](config-modes.md)를 보라.
 
-**`tdd` — test-first 기본(ADR-0008, 의미론 불변).** `fg-ask`가 작업마다 이 설정을 기본 답으로 "이 작업 TDD로?"를 묻고, plan의 tdd marker가 켜져 있으면 `fg-run`이 test-first로 실행한다.
+**`tdd` — test-first 기본(ADR-0008).** `fg-ask`가 작업마다 이 설정을 기본 답으로 "이 작업 TDD로?"를 묻고, plan의 tdd marker가 켜져 있으면 `fg-run`이 test-first로 실행한다. 값을 `"auto"`로 두면 묻지 않고 추천 답을 골라 이유와 함께 한 줄로 알린다(사용자가 뒤집을 수 있음, marker는 여전히 `on|off`).
 
 **`eco` — eco 모드(의미론 불변).** binary on/off이며, 켜지면 "forge 루프에서 낭비하지 않는다"는 한 원칙의 **세 효율 동작**이 활성화된다 ([ADR-0014](https://github.com/gyuha/forge/tree/main/.forge/adr) (eco subagent model tiering) 개정, ADR `260730-230321`).
 
@@ -150,7 +150,7 @@ forge 출력은 자기 어휘를 독자가 안다고 가정해 왔다 — `verif
 
 **`driveCommit`/`driveCommitMessage`·`defaultBranch`·`monitorRetention`** — 무인 주행의 태스크당 로컬 커밋과 그 메시지 템플릿(위 fg-loop 절 참조, ADR `260901-213128`), 그리고 forge 루트 해석의 기본 브랜치(ADR-0011).
 
-"forge config", "설정", "simple 모드", "eco on/off", "에코 모드", "tdd 켜/꺼" 같은 발화에서 트리거된다.
+"forge config", "설정", "simple 모드", "eco on/off", "에코 모드", "tdd 켜/꺼/자동" 같은 발화에서 트리거된다.
 
 ### fg-merge
 

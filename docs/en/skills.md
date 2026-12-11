@@ -142,7 +142,7 @@ The `all` argument (`fg-done all`, "seal all") is a **seal-only batch mode** —
 
 **`simple` — auto-seal mode (new, ADR `260905-212045`).** With `simple: true`, fg-run invokes `fg-done` as an unattended seal in the same turn after UAT (verification) — the seal decides the retro (a skip or an auto retro log) and asks no promotion question, deferring promotion to `fg-learn`'s batch promotion (the verification gate stays inviolable). For the flow comparison table, the diagram, and when to turn it on or off, see the [config modes guide](config-modes.md).
 
-**`tdd` — the test-first default (ADR-0008, semantics unchanged).** `fg-ask` asks "TDD for this task?" per task with this setting as the default answer, and when the plan's tdd marker is on, `fg-run` runs test-first.
+**`tdd` — the test-first default (ADR-0008).** `fg-ask` asks "TDD for this task?" per task with this setting as the default answer, and when the plan's tdd marker is on, `fg-run` runs test-first. Set it to `"auto"` and it does not ask — it picks the recommended answer and states it in one line with the reason (you can overrule it; the marker still holds `on|off`).
 
 **`eco` — eco mode (semantics unchanged).** Binary on/off; turning it on activates **three efficiency behaviors** under the single principle "waste nothing in the forge loop" ([ADR-0014](https://github.com/gyuha/forge/tree/main/.forge/adr) (eco subagent model tiering) as amended, and ADR `260730-230321`).
 
@@ -152,7 +152,7 @@ The `all` argument (`fg-done all`, "seal all") is a **seal-only batch mode** —
 
 **`driveCommit`/`driveCommitMessage` · `defaultBranch` · `monitorRetention`** — the per-task local commit on unattended drives and its message template (see the fg-loop section above, ADR `260901-213128`), and the default branch for forge-root resolution (ADR-0011).
 
-It triggers on utterances like "forge config", "settings", "simple mode", "eco on/off", "eco mode", "tdd on/off".
+It triggers on utterances like "forge config", "settings", "simple mode", "eco on/off", "eco mode", "tdd on/off/auto".
 
 ### fg-merge
 

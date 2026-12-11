@@ -1,7 +1,7 @@
 # forge에 설정 표면(.forge/config.json)과 선택적 TDD 모드를 도입한다
 
 ## Status
-accepted (partly superseded by ADR 260905-212045: 진입 표면인 fg-tdd 토글 스킬 — 이제 fg-config. tdd 설정 의미론은 유효)
+accepted (partly superseded by ADR 260905-212045: 진입 표면인 fg-tdd 토글 스킬 — 이제 fg-config. tdd 설정 의미론은 유효) · amended 2026-12-11 (아래 개정 메모)
 
 ## 맥락과 결정
 TDD를 옵션으로 켜고 끄며(영속 토글 커맨드), fg-ask 시작 때 물어보고, on이면 test-first로 개발하고 싶다는 요구가 나왔다. 이를 위해 두 가지를 도입한다:
@@ -23,3 +23,8 @@ TDD를 옵션으로 켜고 끄며(영속 토글 커맨드), fg-ask 시작 때 �
 - 로컬(gitignore) 설정 — 거부: 팀 기본값 공유 안 됨.
 - TDD를 새 루프 단계로 — 거부: TDD는 실행 방식이지 단계가 아님. fg-run 실행 방식으로 흡수.
 - 외부 TDD 스킬 하드 의존 — 거부: 이식성. 자체 기술 + 선택적 보강.
+
+## 개정 (2026-12-11) — `tdd: "auto"`
+"per-task 의향" 축에 세 번째 값을 더한다. `tdd`는 `true | false | "auto"`를 받고, `"auto"`면 fg-ask가 작업마다 묻지 않고 **물었다면 추천했을 답**을 골라 진행 중 그릴링 질문 안에 이유와 함께 한 줄로 고지한다(사용자가 뒤집을 수 있음). plan 마커는 여전히 `on|off`만 담는다 — statusline·plan-lint 등 마커 소비자는 불변. fg-loop도 `auto`면 작업마다 같은 판정으로 기록한다.
+- `true`/`false`는 종전대로 그 값을 기본 답으로 묻는다, 키 부재는 `false` — 기존 사용자 동작을 깨지 않는 최소 변경.
+- 판정 기준을 문서로 박지 않는다 — 기존 질문의 추천도 즉석 판단이었고, 한 줄 고지에 이유가 붙어 즉시 정정 가능하다.
