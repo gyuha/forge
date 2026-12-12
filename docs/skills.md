@@ -10,7 +10,7 @@
 | `fg-run` | ② 실행 | 호스트 어댑터로 실행 — Claude Code는 Dynamic Workflow, Codex는 collaboration/subagent; 위임 불가 시 직렬 fallback | `.forge/backlog/`, `plan.md` | 결과 + `.forge/run.md` + `STATUS.md` (또는 `executed/`) | `fg-done` (크게 어긋났으면 `fg-ask`로 재그릴링) |
 | `fg-done` | ③ 완료 | 한 바퀴 정리 — 회고 판정(실행에서 배울 게 있으면 회고 로그를 쓰고, CONTEXT·ADR·eval 승급 후보가 바를 넘을 때만 한 번 물음 — ADR `261024-191024`), `STATUS.md`를 done으로 마감, 아카이브, 활성 상태 비우기, 루프 닫기. 기계적 봉인은 결정론 스크립트(`forge-done.sh`/`.js`)가 처리(ADR-0030). `all` 모드는 실행된 작업을 무인 봉인으로 일괄 처리(승급 질문 없음·백로그 불가침) | `.forge/*` | `.forge/done/<날짜-slug>/` + (배울 게 있으면) `.forge/retro/*.md` | `fg-ask` / 종료 |
 | `fg-learn` | 유틸리티(루프 밖) | 미뤄 둔 학습의 일괄 승급 — 회고를 건너뛰었거나 무인으로 쓴 봉인 작업을 사람과 함께 검토해 바를 넘는 학습을 `CONTEXT.md`·ADR·eval(영속 회귀 체크)·회고 로그로 승급. 작업별 회고는 `fg-done`이 봉인 때 판정 | `.forge/done/*/`(`retro: skipped`·자동 회고 로그) | 승급(CONTEXT/ADR/eval) + `.forge/retro/*.md` + 봉인 STATUS의 `retro:` 정정 | — (승급만; 새 작업은 `fg-ask`) |
-| `fg-map` | 유틸리티(루프 밖) | 병렬 서브에이전트로 코드베이스를 `.forge/codebase/`에 매핑해, 그릴링이 코드를 다시 탐색하지 않고 지도를 읽게 한다(context rot 감소) | 코드베이스 | `.forge/codebase/*.md` (7개 문서) | — (`fg-ask`가 소비) |
+| `fg-map` | 유틸리티(루프 밖) | 병렬 서브에이전트로 코드베이스를 `.forge/codebase/`에 매핑해, 요청할 때 읽는 구조 개요를 만든다(`fg-ask`는 기본으로 읽지 않음 — ADR `261212-154635`) | 코드베이스 | `.forge/codebase/*.md` (7개 문서) | — (요청 시 읽음) |
 | `fg-rules` | 유틸리티(루프 밖) | 프로젝트 규칙 검토 후 채택, 갱신 시 직접 수정 보존 | 현재 코드·지침·선택적 지도 | 최상위 `.forge/rules/INDEX.md`·주제 파일과 검토한 지침·ignore 변경 | — (일반 코딩 작업) |
 | `fg-quick` | 경량 차선(루프 밖) | 사소한 작업용 — 가볍게 그릴링한 뒤 형식 산출물(ADR/plan/회고) 없이 바로 실행; 비-trivial로 드러나면 `fg-ask`로 bail | 사용자 요청 | `.forge/quick/LOG.md`에 항목 하나 | — (자체 완결) |
 | `fg-status` | 리포터(루프 밖) | 읽기 전용 — `.forge/`를 조사해 모든 작업의 현황과 지금 필요한 다음 단계 하나를 출력; 아무것도 쓰지 않고 자동 실행도 안 함 | `.forge/*` (읽기 전용) | 출력 보고(파일 없음) | — (다음 단계 제안) |
@@ -110,7 +110,7 @@ forge 출력은 자기 어휘를 독자가 안다고 가정해 왔다 — `verif
 
 ### fg-map
 
-`fg-map`은 **루프 단계가 아니다** — 코드베이스가 크게 바뀌어 지도가 낡았을 때 돌리는 온디맨드 유틸리티로, "코드베이스 분석", "코드베이스 지도" 같은 발화에서 트리거된다. 지도가 이미 있으면 **Update**(스탬프 `last_mapped_commit` 기준 diff 증분 — 7문서를 제자리 편집하므로 비용이 코드베이스 크기가 아니라 변경량에 비례)가 상용 경로이고, 스탬프가 빠졌거나 HEAD의 조상이 아니면(리베이스·force-push) 되묻지 않고 전체 Refresh로 폴백한다([ADR `260801-020258`](https://github.com/gyuha/forge/blob/main/.forge/adr/260801-020258-fg-map-diff-incremental-update.md)).
+`fg-map`은 **루프 단계가 아니다** — 구조 개요가 필요할 때 돌리는 온디맨드 유틸리티다. `fg-ask`는 이 지도를 기본으로 읽지 않고(요청할 때만) `fg-done`도 갱신을 권하지 않는다: 두 리포(forge·BibleMap)에서 지도 유무로 과거 커밋을 다시 풀게 한 측정에서, 지도를 받은 계획자도 코드를 다시 다 탐색했고 계획 정확도는 기준선(+10%p)에 못 미쳤으며 비용만 늘었다(ADR `261212-154635`). 이 스킬은 "코드베이스 분석", "코드베이스 지도" 같은 발화에서 트리거된다. 지도가 이미 있으면 **Update**(스탬프 `last_mapped_commit` 기준 diff 증분 — 7문서를 제자리 편집하므로 비용이 코드베이스 크기가 아니라 변경량에 비례)가 상용 경로이고, 스탬프가 빠졌거나 HEAD의 조상이 아니면(리베이스·force-push) 되묻지 않고 전체 Refresh로 폴백한다([ADR `260801-020258`](https://github.com/gyuha/forge/blob/main/.forge/adr/260801-020258-fg-map-diff-incremental-update.md)).
 
 ### fg-quick
 

@@ -108,7 +108,7 @@ fg-ask(①질의·계획·그릴링) → fg-run(②실행) → fg-done(③완료
 - `.forge/retro/YYMMDD-HHMMSS-slug.md` — 세션 회고 로그. 승급 바를 못 넘는 학습의 종착지.
 - `.forge/rules/INDEX.md`·주제 파일 — fg-rules로 채택한 프로젝트 규칙. 브랜치와 무관한 최상위 경로이며 일반 git 버전 관리를 따른다. 기존 프로젝트 지침에서 명시적으로 읽도록 연결한다. 연결 검증과 새 일반 세션의 실제 로드 관측은 구분하며 준수를 보장하지 않는다.
 - `.forge/followups.md` — 후속 후보 영속 원장. 고정 ID·출처 slug/task·날짜·open/taken/dismissed·채택 task 마커. 모든 봉인 경로(회고 판정 포함)와 fg-learn 일괄 승급이 기록하고 fg-ask가 계획 저장 후 taken으로 전이한다. 브랜치별 원장(오버레이 없음), fg-merge가 task 참조를 재매핑한다. 단일 정의: `skills/fg-learn/FOLLOWUPS-FORMAT.md`. `forge-status --json`의 기계 스키마는 `skills/fg-status/STATUS-JSON.md`.
-- `.forge/codebase/*.md` — fg-map(루프 밖 유틸리티)이 생성하는 코드베이스 지도(7문서). fg-ask가 그릴링 전 읽어 context rot을 줄인다.
+- `.forge/codebase/*.md` — fg-map(루프 밖 유틸리티)이 생성하는 코드베이스 지도(7문서). 요청할 때 읽는 구조 개요다 — fg-ask는 기본으로 읽지 않고 fg-done도 갱신을 권하지 않는다(두 리포 측정에서 계획 품질을 높이지 못하고 비용만 늘었다, ADR `261212-154635`).
 
 형식 정의는 한 벌만 존재하며 소유 스킬의 디렉터리에 둔다 — `skills/fg-ask/{CONTEXT,ADR}-FORMAT.md`(grill-with-docs 원본), `skills/fg-run/PLAN-FORMAT.md`(plan.md 형식 + 분할 규칙; 생산자는 fg-ask지만 fg-ask 디렉터리는 verbatim 영역이라 소비자 쪽에 둠), `skills/fg-learn/RETRO-FORMAT.md`. 전부 영문(생성되는 문서는 사용자 언어). 다른 스킬(fg-done 포함)은 `${CLAUDE_PLUGIN_ROOT}/skills/<소유 스킬>/<파일>`(상대경로 `../fg-ask/` 등)로 참조하고 자체 복사하지 않는다. 루트 `references/` 디렉터리는 폐지됐다.
 

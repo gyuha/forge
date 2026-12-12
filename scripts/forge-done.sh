@@ -8,7 +8,7 @@
 # fg-done all, fg-next all via delegation) share one fast, atomic primitive. The
 # JUDGMENT stays OUT of this script, which never routes. Each piece lives in a
 # named place, and this list must name the place, not just the piece:
-#   * gate-failure routing, fg-map offer, all-mode confirmation, handoff
+#   * gate-failure routing, all-mode confirmation, handoff
 #       -> skills/fg-done/SKILL.md
 #   * per-task commit after an unattended-drive seal (opt-in `driveCommit`)
 #       -> skills/fg-next/DRIVE.md Part 3 (shared by fg-next all + fg-loop),
