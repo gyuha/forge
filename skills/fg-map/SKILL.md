@@ -1,11 +1,11 @@
 ---
 name: fg-map
-description: Maps the codebase with parallel subagents into structured documents under .forge/codebase/, so later grilling reads a map instead of re-exploring the code (cuts context rot). On-demand utility outside the loop. Use in contexts like "map the codebase", "analyze the codebase", "코드베이스 분석", "코드베이스 지도".
+description: Maps the codebase with parallel subagents into structured documents under .forge/codebase/ — a structural overview for people and for agents that are asked to read it (fg-ask reads it only on request). On-demand utility outside the loop. Use in contexts like "map the codebase", "analyze the codebase", "코드베이스 분석", "코드베이스 지도".
 ---
 
 # fg-map — codebase mapping (loop-side utility)
 
-This skill is **not a stage of the forge loop** (fg-ask → fg-run → fg-done). It is an **on-demand utility** that produces one kind of the loop's permanent-doc fuel: a structured map of the codebase under `.forge/codebase/`. fg-ask reads that map before grilling, so it no longer has to re-explore the whole codebase each session — that re-exploration is where context rot comes from. Run fg-map when the codebase has changed enough that the map is stale; it is not something every task triggers.
+This skill is **not a stage of the forge loop** (fg-ask → fg-run → fg-done). It is an **on-demand utility** that produces a structured map of the codebase under `.forge/codebase/` — an overview a person (or an agent explicitly asked to) can read. **fg-ask does not read it by default and fg-done no longer offers to refresh it**: measured on two repos, planners given the map still re-explored the whole codebase, and it raised cost without raising plan accuracy (ADR `261212-154635`). Run fg-map when someone wants the overview; it is not something every task triggers.
 
 **Language**: This skill file is authored in English, but **you MUST write every message shown to the user — questions, menus, status/next-step lines, and handoff text — in the user's language (detect it from the user's own messages), never mirroring this file's English.** All documents this skill generates for the user's project are written in the user's language. The document names and section headings below are canonical English names — keep the file names as-is (`STACK.md` etc.), but render the prose inside in the user's language.
 
@@ -15,11 +15,11 @@ This skill is **not a stage of the forge loop** (fg-ask → fg-run → fg-done).
 
 **Host contract**: mapping fans out to subagents, so it needs the host's `spawn_parallel` capability. Read [../../core/HOST.md](../../core/HOST.md) and [../../core/EXECUTION.md](../../core/EXECUTION.md), then check `../../hosts/<host>/capabilities.json`. When `spawn_parallel` is `false` or the host is unknown, **produce the same seven documents serially** — the map's contents, filenames, and `.forge/codebase/` location do not change with the host; only the delegation does.
 
-**Forge root**: `.forge/codebase/` is a deliberate **global exemption** from branch-root resolution (see `${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/skills/fg-run/FORGE-ROOT.md` / ADR-0011): fg-map always writes, and fg-ask always reads, the top-level `.forge/codebase/` on every branch — never `.forge/branch/<branch>/codebase/`. Reason — the map is shared reference fuel; a branch-local map would leave freshly created branches with no map and break fg-ask's read. So every `.forge/codebase/...` path below is the literal top-level path, not resolved.
+**Forge root**: `.forge/codebase/` is a deliberate **global exemption** from branch-root resolution (see `${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/skills/fg-run/FORGE-ROOT.md` / ADR-0011): fg-map always writes, and any reader (fg-ask on request, fg-agents, fg-rules, a person) reads, the top-level `.forge/codebase/` on every branch — never `.forge/branch/<branch>/codebase/`. Reason — the map is shared reference material; a branch-local map would leave freshly created branches with no map. So every `.forge/codebase/...` path below is the literal top-level path, not resolved.
 
 ## What it produces — `.forge/codebase/` (7 documents)
 
-The map is split so that a consumer (fg-ask grilling, or a human) reads **only the document it needs**, not one giant file. That selective read is the whole point — merging everything into one or two files defeats the context-rot reduction. The 7 documents, grouped by the focus that writes them:
+The map is split so that a reader (a person, or an agent asked to read it) opens **only the document it needs**, not one giant file — merging everything into one or two files would force reading all of it. The 7 documents, grouped by the focus that writes them:
 
 | Focus | Documents |
 | --- | --- |
@@ -102,7 +102,7 @@ mapped: <YYYY-MM-DD>
 ---
 ```
 
-Get the sha once before launching (`git rev-parse HEAD`) and pass it into every agent prompt. This stamp is also the baseline an incremental Update diffs against (see the Update procedure above). It is what lets fg-ask judge whether the map is stale — without it, a consumer cannot tell a fresh map from one that is hundreds of commits behind. This guards against "stale-docs rot," the other face of context rot.
+Get the sha once before launching (`git rev-parse HEAD`) and pass it into every agent prompt. This stamp is also the baseline an incremental Update diffs against (see the Update procedure above). It is what lets a reader judge whether the map is stale — without it, nobody can tell a fresh map from one that is hundreds of commits behind.
 
 ## After the agents return
 
@@ -121,8 +121,8 @@ When the map is written — the fresh, Update, and Refresh paths — close with 
 
 - `Just did` = what was produced: the documents written under `.forge/codebase/`, stamped at the current commit (all 7 on a fresh run or an Update; on a document-scoped Refresh, only the ones named). On the Update path, say so and give the before→after line counts.
 - **`Next step` / `How to start` are conditional — fg-map is a side utility with no fixed next stage, so they come from a precedence rule, never a fixed cell** (HANDOFF.md, "A conditional next step needs a precedence rule, never a hard-coded row"). Take the **first matching case**:
-  1. **The user is mid-loop** (the active slot, `.forge/executed/`, or the backlog holds work) → `Next step` = **where they were**, taken from fg-status's next-step state machine, which is the single derivation and not a re-guess here (HANDOFF.md's Material rule) — with a populated active slot that is `fg-done`, **never fg-ask**, which would drop them into its STEP-0 unsealed-residue path instead. `How to start` = that step's own trigger, or `fg-next` to have it derived and run. `Alternative` = `fg-ask`, if they would rather start something new on the fresh map.
-  2. **Not mid-loop** (no active slot, nothing awaiting the seal, empty backlog) → `Next step` = **`fg-ask`** — it now reads this map before grilling instead of re-exploring the code, so the next task's planning rides on the map; `How to start` = `/forge:fg-ask`; omit `Alternative`.
+  1. **The user is mid-loop** (the active slot, `.forge/executed/`, or the backlog holds work) → `Next step` = **where they were**, taken from fg-status's next-step state machine, which is the single derivation and not a re-guess here (HANDOFF.md's Material rule) — with a populated active slot that is `fg-done`, **never fg-ask**, which would drop them into its STEP-0 unsealed-residue path instead. `How to start` = that step's own trigger, or `fg-next` to have it derived and run. `Alternative` = `fg-ask`, if they would rather start something new.
+  2. **Not mid-loop** (no active slot, nothing awaiting the seal, empty backlog) → `Next step` = **`fg-ask`** to start a new task (ask it to read the map if you want the overview in the grilling — it does not by default); `How to start` = `/forge:fg-ask`; omit `Alternative`.
 
 ## Constraints
 

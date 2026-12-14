@@ -19,3 +19,18 @@
 <!-- followup: fu-a8902c518a5d | source: verify-skill-adoption-1of2 | task: 180 | date: 2026-10-26 | status: open | taken: - -->
 - 스킬 개수·루프 밖 유틸리티 개수·핸드오프 적용 지점 수를 문서에 하드코딩하지 않거나, `skills/*/SKILL.md` 실측과 대조하는 fg-doctor 검사를 둔다.
   Evidence: 이번 작업에서 finder가 대소문자·숫자 리터럴·헤딩 형태를 놓쳐 9곳이 남았고, B18은 HANDOFF·CONTEXT가 함께 낡으면 통과한다.
+
+<!-- followup: fu-55deddf68dd5 | source: fg-map-effect-measurement-1of2 | task: 182 | date: 2026-12-12 | status: taken | taken: 183 -->
+- 2/2(`fg-map-effect-measurement-2of2`, task 183) 계획에서 사람 블라인드 판정 입력을 걷어 낸다. S1이 읽는 `human.md`는 없고, 판정 규칙의 "불확정" 칸은 입력이 없다. 재현율·토큰만으로 판정하도록 fg-ask로 다듬어야 2/2가 막히지 않는다.
+  근거: 1/2 run.md의 DoD 7 제외 기록.
+
+<!-- followup: fu-c01eb5d51c7f | source: fg-map-effect-measurement-biblemap | task: 184 | date: 2026-12-12 | status: taken | taken: 185 -->
+- "함께 바뀐 파일" 힌트 실험: 계획자에게, 계획에 넣을 파일과 git 이력상 자주 함께 바뀐 파일 목록을 주고 같은 16개 사례(forge·BibleMap)로 재현율을 다시 잰다. 기준(+10%p)을 넘을 때만 fg-ask에 넣는다.
+  근거: 두 측정에서 놓친 파일의 한 종류가 짝 파일(이중언어 쌍·교차 참조·테스트)이었다. 측정 장치는 `~/forge-measure/`에 있다.
+
+<!-- followup: fu-4e24d35d6561 | source: fg-map-effect-measurement-biblemap | task: 184 | date: 2026-12-12 | status: taken | taken: 185 -->
+- "새 파일 전에 기존 파일 검색" 규칙 실험: 계획자 프롬프트에 "새 파일을 계획하기 전에 같은 일을 하는 기존 파일을 이름·개념으로 검색하라"를 넣고 같은 사례로 다시 잰다.
+  근거: BibleMap 24ca232·d01231d에서 두 조건 모두 기존 파일(`generate_bible_text.py`·`gen_face_detail.py`)을 고치는 대신 새 파일을 지어냈다.
+
+<!-- followup: fu-50daf03363c4 | source: fg-map-effect-measurement-2of2 | task: 183 | date: 2026-12-12 | status: taken | taken: 187 -->
+fg-map 축소 검토: ADR 261212-154635의 합산 결론(지도는 계획 품질을 높이지 않는다)에 따라 fg-ask의 기본 지도 읽기 해제와 fg-done의 지도 갱신 권유 제거를 그릴링한다. fg-map을 사람용 선택 도구로 남길지 은퇴시킬지도 함께 정한다. 근거: forge +2.2%p·BibleMap +6.0%p, 두 리포 모두 지도가 탐색을 줄이지 않음.

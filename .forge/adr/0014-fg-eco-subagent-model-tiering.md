@@ -37,3 +37,7 @@ accepted (partly superseded by ADR 260905-212045: 진입 표면인 fg-eco 토글
 ## Consequences
 - 향후 Claude Code가 세션 모델 전환 API를 제공하면 이 결정의 전제가 깨지므로 재검토한다(그때 "설계=최강" 절반을 진짜로 구현 가능).
 - `.forge/config.json`의 키가 3개가 된다(`tdd`·`defaultBranch`·`eco`) — fg-tdd의 "preserve any other keys" 규칙이 fg-eco에도 동일 적용.
+
+## 개정 (2026-12-12)
+
+결정(fg-map 매퍼를 eco 하향 대상에서 제외)은 이번에 바꾸지 않는다. 다만 "지도는 fg-ask 그릴링의 연료라 품질 저하가 설계 품질로 직결된다"는 근거의 전제가 바뀌었다. ADR `261212-154635`에 따라 fg-ask는 지도를 기본으로 읽지 않는다. 그래서 제외 근거가 약해졌다. 매퍼를 eco 대상에 넣을지는 필요가 생기면 따로 재검토한다.

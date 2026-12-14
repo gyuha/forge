@@ -45,7 +45,7 @@ Dual dispatch (ADR-0022): prefer bash, fall back to node.
 
 | Exit | Meaning | Route (see "Before starting" for the full rule) |
 | --- | --- | --- |
-| 0 | sealed OK (or a half-sealed dir completed idempotently) | relay + completion notice + map offer + close loop |
+| 0 | sealed OK (or a half-sealed dir completed idempotently) | relay + completion notice + close loop |
 | 2 | nothing to seal (empty state / slug not found) | guide to `fg-ask` to start a new task |
 | 3 | verify gate: `verified:` not sealable (pending/failed/missing) | **failed** → fix-and-re-run via `fg-run` (or re-grill `fg-ask`); **pending**, active slot with `running.md` but no `run.md` → fg-run step 4a in-flight collection/confirmation; **pending**, active slot with `run.md` → fg-run verification-only resume; **pending**, parked/legacy → run the cleanup-time UAT here, record `verified:`, re-invoke |
 | 4 | retro gate: retro owed (no retro file, no `--skip-retro`), **or** `GATE_RETRO skip-refused signals=…` (a skip was passed while run.md/STATUS carries a retro signal) | step 0b was not completed — decide the retro there (write the log; a skip is accepted only when there is no signal), then re-invoke |
@@ -74,7 +74,7 @@ fg-done (single task)
    │  decide: target (--slug or active slot) · skip retro? (--skip-retro) · docs (--docs-updated)
    ▼
 run forge-done.sh (bash) | forge-done.js (no bash)
-   ├── exit 0 ──▶ relay SEALED → completion notice → (map offer) → close loop
+   ├── exit 0 ──▶ relay SEALED → completion notice → close loop
    ├── exit 2 ──▶ "no task in progress" → guide to fg-ask
    ├── exit 3 ──▶ failed → fg-run fix-and-re-run / fg-ask re-grill
    │              pending(active) → fg-run verify-only resume
@@ -146,8 +146,6 @@ docs updated: {CONTEXT.md terms / ADR <id> / none}   # from --docs-updated
 
 The **Retro chapter appears only when a retro file actually exists at STATUS's `retro:` path**; on `retro: skipped` (or a dangling path) omit the whole chapter and let the bottom meta line carry `retro: skipped (<reason>)`. **Gate:** the summary is for the **explicit single seal** only, per the definition above. fg-done cannot detect its caller (same limit as fg-run's handoff — ADR-0015), so the terseness of the delegated/batch paths is enforced from the orchestrator side: `fg-next`/`fg-loop` carry a matching "a delegated seal stays terse — no single-seal summary" rule in their own drive discipline (`all` mode also self-guards below), while a bare human-invoked single `/fg-done` (no `all`) renders the summary here. Note the enforcement is only cosmetic-on-forget (unlike ADR-0015's self-enforcing stop) — if a delegated path ever leaks the summary it is verbose, not broken. The rationale for the asymmetry (batch/drive favor momentum) is ADR-0032.
 
-**3a) Codebase map check (conditional — offer, never auto-run).** Check two cheap signals: **(a)** does `.forge/codebase/` exist? and **(b)** did this loop change project files the map describes — i.e. does `git status --short` show changes (modified *or* untracked) on paths **not** starting with `.forge/` (skills, `src/`, manifests, README, …)? If **both** are true, the map may be stale, so offer **once**, in the user's language: *"this task changed `<changed project files>` and a `.forge/codebase/` map exists — the map may be stale. Run `fg-map` now?"* On agreement, invoke `fg-map`; on decline, finish. **Offer, never auto-run** — fg-map fans out subagents and is on-demand (ADR-0006). If `.forge/codebase/` is absent, **or** the loop changed only `.forge/` docs, **say nothing and skip**.
-
 **4) Close the loop.** Read saved open entries for this source task from `.forge/followups.md`; show their IDs/path when mentioning candidates, never recreate a chat-only queue. A follow-up the retro left belongs in the table's `Next step` cell as a **new task** — not in a second sentence here (several candidates → bullets below the table, per HANDOFF.md's list rule). Nothing is asked at this point: no "shall I start it?", no auto-invoking fg-ask (chaining is `fg-next`'s job — ADR-0015). With no follow-up, the table still renders (a new task begins with fg-ask) and you finish there.
 
 ## `all` mode — batch seal-only (every task an unattended seal)
@@ -201,7 +199,7 @@ The other rows are filled per exit, branching where the routing branches:
 
 **State it and stop** — the table is text output, never an `AskUserQuestion`, and `Alternative` *states* that another route exists rather than asking which to take: do not ask "shall I start it?" and do not auto-invoke the skill you named (chaining is `fg-next`'s job — ADR-0015).
 
-**Order on screen — the table is last (HANDOFF.md).** On an explicit single `/fg-done` the step-3 seal summary comes first (it replaces the terse notice; batch `all` and orchestrated/unattended seals keep the terse notice, no summary chapter — ADR-0032), then the step-3a **fg-map offer** when it applies, then the table. That offer is a real question, so it can never live in the table (the table is not a question and `Alternative` is not a menu) and nothing may follow the table — therefore **ask it before rendering the table**, never after, and never folded into a cell. On a non-zero exit nothing was sealed, so neither the summary nor the offer applies and the table stands alone. The summary looks back at the task just sealed; the table points at what comes next — do not render the summary twice. When `eco` is `true`, that summary is already the eco summary table (step 3); how the handoff table combines with it is HANDOFF.md's "Interaction with eco" — follow it, do not restate it here.
+**Order on screen — the table is last (HANDOFF.md).** On an explicit single `/fg-done` the step-3 seal summary comes first (it replaces the terse notice; batch `all` and orchestrated/unattended seals keep the terse notice, no summary chapter — ADR-0032), then the table. Nothing may follow the table. On a non-zero exit nothing was sealed, so the summary does not apply and the table stands alone. (fg-done no longer offers to re-run `fg-map` after a seal — the map is read only on request, ADR `261212-154635`.) The summary looks back at the task just sealed; the table points at what comes next — do not render the summary twice. When `eco` is `true`, that summary is already the eco summary table (step 3); how the handoff table combines with it is HANDOFF.md's "Interaction with eco" — follow it, do not restate it here.
 
 ## Document impact
 
