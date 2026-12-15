@@ -43,7 +43,7 @@ fg-map 축소 검토: ADR 261212-154635의 합산 결론(지도는 계획 품질
 - 문서 사이트를 브라우저로 확인한다: 랜딩 카드 그리드(27개)와 state-contract Mermaid의 다크모드 명암비.
   Evidence: 이 실행은 `docs:build` exit 0만 확인했고 화면은 열어 보지 않았다.
 
-<!-- followup: fu-9c333cd9aaae | source: fg-map-retire-1of2 | task: 188 | date: 2026-12-15 | status: open | taken: - -->
+<!-- followup: fu-9c333cd9aaae | source: fg-map-retire-1of2 | task: 188 | date: 2026-12-15 | status: dismissed | taken: - -->
 - 배포 때 CHANGELOG의 Removed 항목에 fg-map 은퇴와 "남은 `.forge/codebase/`·`.gitignore`의 `!.forge/codebase/`는 지워도 된다"를 넣는다.
   Evidence: 계획이 이전 안내를 CHANGELOG로 미뤘고(Non-goals), README·docs 고지는 넣었지만 CHANGELOG는 아직 없다.
 
