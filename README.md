@@ -3,7 +3,7 @@
 ![forge](./docs/icon-sm.png)
 
 > An agent-engineering workflow plugin for Claude Code, Codex, opencode, and Pi — one task through a single cycle of **ask·plan → execute → done** (the retro is decided in the done stage).
-> A loop-style workflow plugin built from twenty-five shared `fg-` skills — three that form the loop, plus twenty-two utilities outside it.
+> A loop-style workflow plugin built from twenty-four shared `fg-` skills — three that form the loop, plus twenty-one utilities outside it.
 
 [한국어](./README.ko.md)
 
@@ -13,11 +13,11 @@ Planning happens as grill-with-docs-style conversational grilling. Execution use
 
 The workflow and `.forge/` state contract exist once. Claude Code, Codex, opencode, and Pi use the same `skills/` and deterministic scripts; only interaction, delegation, hooks, and host UI are adapted. See [Using forge with Codex](./docs/en/codex.md), [Using forge with opencode](./docs/en/opencode.md), and [Using forge with Pi](./docs/en/pi.md) for each support matrix and its known limits.
 
-Sealing prepares a complete archive before removing source files, and recovery enforces the same verification and retro gates. Branch integration discovers nested branch names at any depth. Mapping follows the active host's delegation capabilities, and Windows hook dispatch preserves the hook's exit code.
+Sealing prepares a complete archive before removing source files, and recovery enforces the same verification and retro gates. Branch integration discovers nested branch names at any depth. Windows hook dispatch preserves the hook's exit code.
 
 ## Quick start — you mostly only need three
 
-Twenty-five skills look like a lot, but day to day you drive with **three**:
+Twenty-four skills look like a lot, but day to day you drive with **three**:
 
 ```
 fg-ask   →   fg-run   →   fg-next
@@ -89,7 +89,7 @@ Reach for the right sequence by situation. The everyday and unattended rows poin
 
 | Situation | Flow |
 | --- | --- |
-| **First-time setup** (new project/codebase) | `fg-map` (map the code) → `fg-agents` (generate domain agents — **restart the session** so they load, [ADR-0024](./.forge/adr/0024-fg-agents-and-domain-agent-execution.md)) → `fg-ask` (first task) → the loop |
+| **First-time setup** (new project/codebase) | `fg-agents` (generate domain agents — **restart the session** so they load, [ADR-0024](./.forge/adr/0024-fg-agents-and-domain-agent-execution.md)) → `fg-ask` (first task) → the loop |
 | **Everyday task** | `fg-ask → fg-run → fg-next` — see *Quick start* above |
 | **Tiny one-off** (typo, version bump) | `fg-quick` — grills lightly, runs directly, no formal artifacts |
 | **Unattended to done** | a grilled queue: `fg-ask` ×N → `fg-next all` · a machine-verifiable goal: `fg-loop` — see *Choosing a lane* (L3) |
@@ -99,11 +99,13 @@ Reach for the right sequence by situation. The everyday and unattended rows poin
 | **Maintenance** | retire stale ADRs `fg-cleanup` · integrate a merged branch `fg-merge` · discard incomplete work `fg-drop` · settings `fg-config` · statusline `fg-statusline` |
 | **Team use** (branches + CI) | seal on the branch → `git merge` → `fg-merge` (or `fg-merge <branch>` to do both, or `fg-merge to main` from the feature branch to commit · merge · integrate in one go; `forge-merge.sh` in CI) · `forge-doctor` as an AI-free CI gate — see **[docs/team-workflow.md](./docs/team-workflow.md)** |
 
-First-time setup is the one sequence *Quick start* skips: on a fresh project, map the code and (optionally) generate domain agents **before** your first `fg-ask` — `fg-agents` cards load only at session start, so restart once after generating them (ADR-0024).
+First-time setup is the one sequence *Quick start* skips: on a fresh project, (optionally) generate domain agents **before** your first `fg-ask` — `fg-agents` cards load only at session start, so restart once after generating them (ADR-0024).
 
 ## Skill catalog
 
-The three loop stages, then the twenty-two utilities outside the loop:
+The three loop stages, then the twenty-one utilities outside the loop:
+
+> `fg-map` (the codebase-map utility) has been retired — measured on two repos, the map did not improve plans. A `.forge/codebase/` left by an earlier version is no longer read or refreshed; you can delete it, along with the `!.forge/codebase/` line in your `.gitignore`.
 
 | Skill | Stage | One-line role |
 | --- | --- | --- |
@@ -111,7 +113,6 @@ The three loop stages, then the twenty-two utilities outside the loop:
 | `fg-run` | ② Execute | Runs the plan through the host adapter—Dynamic Workflow on Claude Code, collaboration/subagents on Codex, sequential execution on opencode/Pi (one plan runs immediately, several show a priority-sorted selection) |
 | `fg-done` | ③ Done | Tidies up the cycle — decides the retro (writes a retro log when the run left something to learn; asks once only when a `CONTEXT.md`/ADR/eval promotion clears the bar — [ADR `261024-191024`](./.forge/adr/261024-191024-fold-retro-into-seal.md)), closes `STATUS.md`, archives, clears active state, seals; the mechanical seal runs as a deterministic script (`forge-done.sh`/`.js`) shared by every seal path ([ADR-0030](./.forge/adr/0030-fg-done-deterministic-seal-script.md)). `all` mode batch-seals every already-executed task as unattended seals (no promotion question, backlog untouched, verification gate intact) |
 | `fg-learn` | Utility | Batch promotion of deferred learnings — reviews sealed tasks whose retro was skipped or written unattended and, with you, promotes what clears the bar to `CONTEXT.md`, ADRs, **evals** (a machine-checkable learning becomes a persistent regression check in the project's own test suite; where there is no suite, an equivalent executable landing spot — [ADR `260906-171420`](./.forge/adr/260906-171420-eval-promotion.md)) or a retro log. The per-task retro is no longer a stage: `fg-done` decides it at seal ([ADR `261024-191024`](./.forge/adr/261024-191024-fold-retro-into-seal.md)) |
-| `fg-map` | Utility | Maps the codebase into `.forge/codebase/` as a structural overview read on request (fg-ask does not read it by default) |
 | `fg-rules` | Utility | Reviews evidence-backed project rules, saves adopted changes and connects them to ordinary AI coding |
 | `fg-quick` | Utility | Lightweight lane for trivial tasks — grills lightly, runs directly with no formal artifacts |
 | `fg-status` | Utility | Read-only — surveys `.forge/` and prints where every task stands plus the single next step |
@@ -141,11 +142,11 @@ Per-skill detail — input/output/next, triggers, and the rationale ADRs — is 
 
 `/forge:fg-rules [topic]` proposes project-specific rules with evidence and applicability. **It writes no files before adoption** and stores only selected rules in top-level `.forge/rules/`. It connects the index and applicable topics through project instructions such as `AGENTS.md` and `CLAUDE.md`, preserving existing delegation and nested instructions. Conflicts with existing instructions are deferred. Re-runs review additions, modifications and deletions, apply only selected changes and preserve manual edits. Constraints already enforced by formatters or linters are not duplicated.
 
-`fg-map` describes the current implementation; `fg-rules` manages standards for future work. A map is optional, and stale map claims are checked against current code without automatically updating the map. The rules path remains `.forge/rules/` on feature branches and follows normal git versioning. Reports distinguish **connection verified** (read instructions and paths checked) from **loading observed** (evidence of actual reads in a fresh ordinary coding session). Neither guarantees ongoing model compliance.
+`fg-rules` manages standards for future work. The rules path remains `.forge/rules/` on feature branches and follows normal git versioning. Reports distinguish **connection verified** (read instructions and paths checked) from **loading observed** (evidence of actual reads in a fresh ordinary coding session). Neither guarantees ongoing model compliance.
 
 ## Overall flow
 
-When one skill finishes, it **states** the way to the next as a fixed four-row **handoff table** — *what was just done · next step · how to start · alternative* — at each of the **16 points** that have a real next step (the other eight are toggles and utilities with nothing to point at, and keep their prose). The next step then sits in the same place every time instead of being buried mid-paragraph: the pain this fixes is **findability, not length** ([ADR `260805-231104`](./.forge/adr/260805-231104-handoff-table.md)). It is a different thing from the `eco` summary table, which answers *what was done*; this one answers *what comes next*, and it renders whether `eco` is on or off. **The statement form is unchanged** — the table is text output, never a menu: no "shall I continue?", and chaining into the next stage is still `fg-next`'s job ([ADR-0015](./.forge/adr/0015-fg-run-handoff-menu-others-stated.md), amended 2026-06-15 — fg-run's old four-way menu was dropped because it re-triggered on the unchanged active-slot state and looped). This holds for **every** handoff, including `fg-run`'s single-task end: the seal via `fg-done` (which decides the retro), with a re-grill via `fg-ask` as the alternative when divergence is high — stated, then stop. After `fg-done` seals a task, the loop restarts at `fg-ask` only as a **new task** — the same task never runs again. `fg-cleanup` tends this fuel from outside the loop by curating the ADR set `fg-ask` reads. (`fg-map`'s codebase map is no longer default fuel: measured on two repos, it did not improve plans and added cost, so `fg-ask` reads it only on request — ADR `261212-154635`.)
+When one skill finishes, it **states** the way to the next as a fixed four-row **handoff table** — *what was just done · next step · how to start · alternative* — at each of the **15 points** that have a real next step (the other eight are toggles and utilities with nothing to point at, and keep their prose). The next step then sits in the same place every time instead of being buried mid-paragraph: the pain this fixes is **findability, not length** ([ADR `260805-231104`](./.forge/adr/260805-231104-handoff-table.md)). It is a different thing from the `eco` summary table, which answers *what was done*; this one answers *what comes next*, and it renders whether `eco` is on or off. **The statement form is unchanged** — the table is text output, never a menu: no "shall I continue?", and chaining into the next stage is still `fg-next`'s job ([ADR-0015](./.forge/adr/0015-fg-run-handoff-menu-others-stated.md), amended 2026-06-15 — fg-run's old four-way menu was dropped because it re-triggered on the unchanged active-slot state and looped). This holds for **every** handoff, including `fg-run`'s single-task end: the seal via `fg-done` (which decides the retro), with a re-grill via `fg-ask` as the alternative when divergence is high — stated, then stop. After `fg-done` seals a task, the loop restarts at `fg-ask` only as a **new task** — the same task never runs again. `fg-cleanup` tends this fuel from outside the loop by curating the ADR set `fg-ask` reads.
 
 ```
 fg-ask ───▶ fg-run ───▶ fg-done
@@ -194,7 +195,7 @@ Codex currently supports the core loop, state utilities, serial fallback, parall
 
 ### Pi
 
-Pi loads the same 25 skills from a local forge checkout: run `pi install /absolute/path/to/forge`, then start a fresh Pi session and invoke `/skill:fg-ask`, `/skill:fg-run`, or `/skill:fg-status`. It discovers the package’s `skills/` directory without a separate manifest or extension. Use a checkout containing the Pi support changes.
+Pi loads the same 24 skills from a local forge checkout: run `pi install /absolute/path/to/forge`, then start a fresh Pi session and invoke `/skill:fg-ask`, `/skill:fg-run`, or `/skill:fg-status`. It discovers the package’s `skills/` directory without a separate manifest or extension. Use a checkout containing the Pi support changes.
 
 Basic support uses text choices and sequential execution. `fg-next all` and `fg-loop` run within the current turn and resume when invoked again; Pi hooks, a statusline, and custom subagents are not included. Installation, capability limits, and verification scope: [Pi guide](./docs/en/pi.md).
 

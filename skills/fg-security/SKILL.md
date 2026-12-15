@@ -5,7 +5,7 @@ description: Domain-specialised security audit of a codebase, outside the forge 
 
 # fg-security — security audit (outside the loop)
 
-This is **not** a stage of the forge loop. It is an on-demand utility (like `fg-map` / `fg-adversarial-review`) that audits a **whole codebase** for exploitable vulnerabilities and feeds what matters back into the loop as ordinary backlog work.
+This is **not** a stage of the forge loop. It is an on-demand utility (like `fg-adversarial-review`) that audits a **whole codebase** for exploitable vulnerabilities and feeds what matters back into the loop as ordinary backlog work.
 
 **The methodology is not forge's.** It is [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill), vendored here under MIT (see `LICENSE`): a six-phase, multi-agent audit with attack-class playbooks, independent verification, and a machine-readable findings schema. **Read [`AUDIT.md`](./AUDIT.md) and follow it** — that file is the audit's single definition and this skill never restates or forks it (the same file-reference convention as `../fg-config/ECO.md` and `../fg-showme/VISUAL.md`). Do **not** edit `AUDIT.md` or its eleven sibling files: they are kept byte-for-byte with upstream so a future diff stays cheap, and forge's own glue lives here instead. Rationale: `.forge/adr/260820-215004-fg-security-vendored-audit.md`.
 
@@ -33,7 +33,7 @@ This is **not** a stage of the forge loop. It is an on-demand utility (like `fg-
 
 Two traps that produced that mistake — both worth naming so they are not repeated:
 
-- **A "global exemption" (ADR-0011) is about branch namespacing, NOT about git-tracking.** Two of the existing exemptions (`!.forge/codebase/`, `!.forge/config.json`) are global *and tracked*. Reading the two as one concept is what turned a conditional assumption into an unconditional guarantee.
+- **A "global exemption" (ADR-0011) is about branch namespacing, NOT about git-tracking.** Two of the existing exemptions (`!.forge/rules/`, `!.forge/config.json`) are global *and tracked*. Reading the two as one concept is what turned a conditional assumption into an unconditional guarantee.
 - **`.gitignore` tracks a non-default branch's forge root whole** (`!.forge/branch/`), so anything under the branch-aware root is committed on a branch regardless.
 
 **The accepted cost, stated plainly:** artefacts live outside the repo, so they do not travel with a clone and a teammate cannot read them — and being in a home directory, they are easy to forget. Mitigate the second by **always naming the exact run path in the handoff**, never just "the report". This is the same trade upstream already made; forge does not second-guess it.

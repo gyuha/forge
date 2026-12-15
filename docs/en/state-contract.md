@@ -16,7 +16,6 @@ repo/
     ├── adr/retired/           # retired/superseded ADRs (moved here by fg-cleanup)
     ├── retro/YYMMDD-HHMMSS-*.md  # retro log (the old YYYY-MM-DD-* form is grandfathered)
     ├── followups.md           # follow-up ledger (source/date/state/adopted task)
-    ├── codebase/*.md          # the codebase map fg-map writes
     ├── rules/                # adopted rules: INDEX.md and topics (always top-level)
     ├── config.json            # seven project settings (simple · eco · tdd · driveCommit · driveCommitMessage · defaultBranch · monitorRetention) — global, never branch-resolved. fg-config is the entry point
     │                          # ── volatile loop state (gitignored) ──
@@ -35,7 +34,7 @@ repo/
     └── branch/<branch>/       # a non-default branch runs its entire forge root here (git-tracked); fg-merge integrates it into .forge/ (ADR-0011)
 ```
 
-On a non-default branch every `.forge/...` path above resolves under `.forge/branch/<branch>/` (the default branch uses `.forge/` as-is) — except for three persistent global exemptions, `.forge/config.json` (which holds the `defaultBranch` the rule itself must read) `.forge/codebase/` (the map is shared reference fuel), and `.forge/rules/` (adopted rules read during ordinary work), which always stay at the top-level `.forge/` on every branch. The resolution rule is defined once in `skills/fg-run/FORGE-ROOT.md` and every loop skill references it.
+On a non-default branch every `.forge/...` path above resolves under `.forge/branch/<branch>/` (the default branch uses `.forge/` as-is) — except for two persistent global exemptions, `.forge/config.json` (which holds the `defaultBranch` the rule itself must read) and `.forge/rules/` (adopted rules read during ordinary work), which always stay at the top-level `.forge/` on every branch. The resolution rule is defined once in `skills/fg-run/FORGE-ROOT.md` and every loop skill references it. A `.forge/codebase/` left by the retired `fg-map` is no longer a global exemption or fuel — no skill reads or refreshes it, and you can delete it.
 
 `fg-rules` reviews candidates, instruction connections and necessary ignore changes before writing adopted changes. Existing instructions and manual edits are preserved; deletions on re-run need review too. Rules are not branch-local task state: `fg-merge` does not move them, and git versions them as ordinary files. Connection verification is distinct from observing actual loading in a fresh ordinary coding session. The ephemeral exception `.forge/showme/` also remains top-level. So does `.forge/verify/`, the self-ignored evidence a verification skill built by `fg-verify` captures during UAT — kept top-level because a non-default branch root is git-tracked and screens, responses, and logs must have no path into a commit (ADR `261025-090138`).
 
@@ -47,7 +46,6 @@ The `.gitignore` patterns:
 !.forge/adr/
 !.forge/retro/
 !.forge/followups.md
-!.forge/codebase/
 !.forge/rules/
 !.forge/config.json
 !.forge/branch/        # a non-default branch root is tracked whole (ADR-0011)
@@ -138,7 +136,7 @@ Re-invoking `fg-loop` is not authorization to clear a blocker. The saved `wall` 
 
 ## The whole flow in detail
 
-A diagram of how the loop and the documents (`.forge/`) produce and consume each other at a glance. The text flowchart is in the [README](https://github.com/gyuha/forge/blob/main/README.md#overall-flow). It shows only the **recursive flow of the loop's three stages**, the `.forge/` state files wired into it, and the outside-the-loop utilities that participate in that flow directly (fg-map · fg-cleanup · fg-loop · fg-adversarial-review · fg-drop · fg-learn). The retro is not a stage but a judgment inside the seal (fg-done), so the retro-log and promotion arrows leave fg-done. fg-learn is the outside-the-loop utility that gathers, from `done/`, the promotions unattended seals deferred and works through them with the human. The settings skill (fg-config), the reporters and orchestrators that write no state themselves (fg-status · fg-next · fg-doctor), and the one-shot utilities outside the recursive loop (fg-quick · fg-merge · fg-statusline) are not part of this flow and are omitted.
+A diagram of how the loop and the documents (`.forge/`) produce and consume each other at a glance. The text flowchart is in the [README](https://github.com/gyuha/forge/blob/main/README.md#overall-flow). It shows only the **recursive flow of the loop's three stages**, the `.forge/` state files wired into it, and the outside-the-loop utilities that participate in that flow directly (fg-cleanup · fg-loop · fg-adversarial-review · fg-drop · fg-learn). The retro is not a stage but a judgment inside the seal (fg-done), so the retro-log and promotion arrows leave fg-done. fg-learn is the outside-the-loop utility that gathers, from `done/`, the promotions unattended seals deferred and works through them with the human. The settings skill (fg-config), the reporters and orchestrators that write no state themselves (fg-status · fg-next · fg-doctor), and the one-shot utilities outside the recursive loop (fg-quick · fg-merge · fg-statusline) are not part of this flow and are omitted.
 
 ```mermaid
 flowchart LR
@@ -163,8 +161,6 @@ flowchart LR
     DONE -. deferred promotions · skipped · auto retros .-> LEARN[fg-learn<br/>batch promotion · outside the loop]
     LEARN -.promote.-> CTX
     LEARN -.promote.-> ADR
-    MAP[fg-map<br/>utility · outside the loop] -.writes.-> CB[(.forge/codebase/)]
-    CB -.read before grilling.-> A
     CLEAN[fg-cleanup<br/>utility · outside the loop] -.retires stale ADRs.-> ADRRET[(.forge/adr/retired/)]
     ADR -.active set read before grilling.-> A
     LOOP[fg-loop<br/>goal-driven · outside the loop] -. stop checks · membership .-> LOOPMD[(.forge/loop.md)]
@@ -173,7 +169,6 @@ flowchart LR
     style A fill:#e3f2fd,color:#1a1a1a
     style C fill:#ffe0b2,color:#1a1a1a
     style V fill:#fff9c4,color:#1a1a1a
-    style MAP fill:#e8f5e9,color:#1a1a1a
     style CLEAN fill:#e8f5e9,color:#1a1a1a
     style LOOP fill:#e8f5e9,color:#1a1a1a
     style AR fill:#e8f5e9,color:#1a1a1a

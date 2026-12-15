@@ -34,3 +34,19 @@
 
 <!-- followup: fu-50daf03363c4 | source: fg-map-effect-measurement-2of2 | task: 183 | date: 2026-12-12 | status: taken | taken: 187 -->
 fg-map 축소 검토: ADR 261212-154635의 합산 결론(지도는 계획 품질을 높이지 않는다)에 따라 fg-ask의 기본 지도 읽기 해제와 fg-done의 지도 갱신 권유 제거를 그릴링한다. fg-map을 사람용 선택 도구로 남길지 은퇴시킬지도 함께 정한다. 근거: forge +2.2%p·BibleMap +6.0%p, 두 리포 모두 지도가 탐색을 줄이지 않음.
+
+<!-- followup: fu-de3c8a3c5966 | source: fg-map-retire-1of2 | task: 188 | date: 2026-12-15 | status: open | taken: - -->
+- `.forge/CONTEXT.md:32` 핸드오프 표 항목의 "루프 4단계 + … 나머지 7곳"을 현재 구성에 맞춘다.
+  Evidence: HANDOFF.md는 루프 3 + 루프 밖 12 = 15곳 적용, 8곳 비적용인데 CONTEXT는 "루프 4단계·나머지 7곳"으로 적혀 있다.
+
+<!-- followup: fu-61d6331fba12 | source: fg-map-retire-1of2 | task: 188 | date: 2026-12-15 | status: open | taken: - -->
+- 문서 사이트를 브라우저로 확인한다: 랜딩 카드 그리드(27개)와 state-contract Mermaid의 다크모드 명암비.
+  Evidence: 이 실행은 `docs:build` exit 0만 확인했고 화면은 열어 보지 않았다.
+
+<!-- followup: fu-9c333cd9aaae | source: fg-map-retire-1of2 | task: 188 | date: 2026-12-15 | status: open | taken: - -->
+- 배포 때 CHANGELOG의 Removed 항목에 fg-map 은퇴와 "남은 `.forge/codebase/`·`.gitignore`의 `!.forge/codebase/`는 지워도 된다"를 넣는다.
+  Evidence: 계획이 이전 안내를 CHANGELOG로 미뤘고(Non-goals), README·docs 고지는 넣었지만 CHANGELOG는 아직 없다.
+
+<!-- followup: fu-ef571c3b167e | source: fg-map-retire-1of2 | task: 188 | date: 2026-12-15 | status: open | taken: - -->
+- `docs/public/og-image.png`를 다시 만든다 — "twenty-two fg- skills"와 옛 루프(ask·plan → execute → retro → done)가 찍혀 있다.
+  Evidence: 적대적 리뷰가 이미지를 열어 확인했다. 이번 변경 이전부터 틀린 상태다.

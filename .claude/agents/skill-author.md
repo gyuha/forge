@@ -29,5 +29,5 @@ description: forge 플러그인의 스킬 문서(`skills/*/SKILL.md`, `*-FORMAT.
 - 무엇을 어느 파일에 썼는지(경로), 어떤 컨벤션 결정을 적용했는지 한두 줄. 본문 전체를 되읽어 보고하지 말 것(터미널 오염). 어긴 컨벤션이 있으면 명시.
 
 ## 참고
-- 컨벤션 원천은 `CLAUDE.md`("스킬 편집 규약")와 `.forge/codebase/CONVENTIONS.md`. 작업 전 해당 스킬과 인접 스킬 1~2개를 읽어 패턴을 맞춘다.
+- 컨벤션 원천은 `CLAUDE.md`("스킬 편집 규약"). 작업 전 해당 스킬과 인접 스킬 1~2개를 읽어 패턴을 맞춘다.
 - README를 건드렸다면 `README.md`↔`README.ko.md` 이중언어 동기는 manifest-doc-syncer 역할 소관(또는 함께 처리).

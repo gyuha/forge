@@ -5,7 +5,7 @@ description: Optional adversarial review between fg-run and the seal (fg-done) �
 
 # fg-adversarial-review — optional adversarial review (outside the loop)
 
-This is **not** a stage of the forge loop. It is an on-demand utility (like fg-map / fg-status) that sits **between fg-run and the seal (fg-done)**: after a plan has run and its UAT has set `verified:`, you may optionally run an adversarial review **before** the retro. The loop shape (ask → run → done) is unchanged — this is a side utility, not a fifth stage (ADR-0007 rejected a formal stage here; ADR-0018 reintroduces it as an outside-the-loop option instead).
+This is **not** a stage of the forge loop. It is an on-demand utility (like fg-status / fg-doctor) that sits **between fg-run and the seal (fg-done)**: after a plan has run and its UAT has set `verified:`, you may optionally run an adversarial review **before** the retro. The loop shape (ask → run → done) is unchanged — this is a side utility, not a fifth stage (ADR-0007 rejected a formal stage here; ADR-0018 reintroduces it as an outside-the-loop option instead).
 
 Its stance is deliberately hostile: the reviewer takes the position of the **attacker, the contrarian, the user who triggers failure**, and starts from **"assume this result is wrong, and find the evidence."** It is not a quality pat-down (that is ADR-0007's automatic code review inside the fg-run workflow); it is a deep, skeptical attempt to *break* the work.
 

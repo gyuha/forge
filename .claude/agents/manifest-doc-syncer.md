@@ -12,7 +12,6 @@ description: forge의 18-스킬 카탈로그·매니페스트·버전·이중언
 - `docs/skills.md` — 6열 카탈로그 행 + "(N개)" 헤더 + 상세 섹션.
 - `docs/forge-vs-loop-engineering.md` — 스킬 개수를 언급하면 갱신.
 - `CLAUDE.md` — 인라인 "루프 밖 스킬" 목록.
-- `.forge/codebase/STRUCTURE.md` — "N개 스킬" 헤더 + 불릿(단 fg-map 생성물이라 손수 고칠 땐 stamp 어긋남 인지).
 - `skills/fg-doctor/SKILL.md` — 스킬 카운트 예시 단어.
 
 ## 버전 범프 (배포 시 — 3곳 반드시 동기)

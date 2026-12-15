@@ -16,7 +16,6 @@ repo/
     ├── adr/retired/           # 은퇴/대체된 ADR (fg-cleanup이 이동)
     ├── retro/YYMMDD-HHMMSS-*.md  # 회고 로그 (구 YYYY-MM-DD-*는 grandfather)
     ├── followups.md           # 후속 후보 원장 (출처·날짜·상태·채택 task)
-    ├── codebase/*.md          # fg-map이 만든 코드베이스 지도
     ├── rules/                # 채택한 규칙 INDEX.md·주제 파일 (항상 최상위)
     ├── config.json            # 프로젝트 설정 일곱 키(simple · eco · tdd · driveCommit · driveCommitMessage · defaultBranch · monitorRetention) — 전역, 브랜치 해석 안 함. 진입점은 fg-config
     │                          # ── 휘발 루프 상태 (gitignore) ──
@@ -35,7 +34,7 @@ repo/
     └── branch/<branch>/       # 비-기본 브랜치는 forge 루트 전체를 여기서 운영(git 추적); fg-merge가 .forge/로 통합 (ADR-0011)
 ```
 
-비-기본 브랜치에서는 위의 모든 `.forge/...` 경로가 `.forge/branch/<branch>/` 아래로 해석된다(기본 브랜치는 `.forge/`를 그대로 사용) — 단 전역 영속 예외 세 개, `.forge/config.json`(규칙 자신이 읽어야 하는 `defaultBranch`를 담음)과 `.forge/codebase/`(지도는 공유 참조 연료), `.forge/rules/`(일반 작업에서도 읽는 채택한 규칙)는 모든 브랜치에서 항상 최상위 `.forge/`에 머문다. 해석 규칙은 `skills/fg-run/FORGE-ROOT.md`에 한 번 정의되고 모든 루프 스킬이 이를 참조한다.
+비-기본 브랜치에서는 위의 모든 `.forge/...` 경로가 `.forge/branch/<branch>/` 아래로 해석된다(기본 브랜치는 `.forge/`를 그대로 사용) — 단 전역 영속 예외 두 개, `.forge/config.json`(규칙 자신이 읽어야 하는 `defaultBranch`를 담음)과 `.forge/rules/`(일반 작업에서도 읽는 채택한 규칙)는 모든 브랜치에서 항상 최상위 `.forge/`에 머문다. 해석 규칙은 `skills/fg-run/FORGE-ROOT.md`에 한 번 정의되고 모든 루프 스킬이 이를 참조한다. 은퇴한 `fg-map`이 남긴 `.forge/codebase/`는 더 이상 전역 예외도 연료도 아니다 — 어떤 스킬도 읽거나 갱신하지 않으며 지워도 된다.
 
 `fg-rules`는 후보·지침 연결·필요한 ignore 변경을 먼저 검토하고 채택한 변경만 저장한다. 기존 지침과 수동 수정을 보존하며, 재실행의 삭제도 검토 대상이다. 규칙은 브랜치별 작업 상태가 아니므로 `fg-merge`가 이동하지 않고 git이 일반 파일처럼 버전 관리한다. 읽기 연결 검증과 새 일반 코딩 세션의 실제 로드 관측을 구분한다. 휘발 예외 `.forge/showme/`도 항상 최상위에 남는다. `fg-verify`가 만든 검증 스킬이 UAT 중 남기는 증거 `.forge/verify/`도 같은 자체-ignore 휘발 예외다 — 비-기본 브랜치 루트는 git 추적되므로 화면·응답·로그가 커밋될 경로를 막으려고 최상위에 둔다(ADR `261025-090138`).
 
@@ -47,7 +46,6 @@ repo/
 !.forge/adr/
 !.forge/retro/
 !.forge/followups.md
-!.forge/codebase/
 !.forge/rules/
 !.forge/config.json
 !.forge/branch/        # 비-기본 브랜치 루트는 통째로 추적 (ADR-0011)
@@ -138,7 +136,7 @@ node /path/to/forge/scripts/forge-status.js --json
 
 ## 전체 흐름 상세도
 
-루프와 문서(`.forge/`)의 산출·소비 관계를 한눈에 본 다이어그램. 텍스트 흐름도는 [README](https://github.com/gyuha/forge/blob/main/README.ko.md#전체-흐름)에 있다. **루프 3단계의 재귀 흐름**과 거기 물린 `.forge/` 상태 파일, 그리고 그 흐름에 직접 관여하는 루프 밖 유틸리티(fg-map·fg-cleanup·fg-loop·fg-adversarial-review·fg-drop·fg-learn)만 표시한다. 회고는 별도 단계가 아니라 봉인(fg-done) 안의 판정이므로 회고 로그와 승급 화살표가 fg-done에서 나간다. fg-learn은 무인 봉인이 미뤄 둔 승급을 `done/`에서 모아 사람과 함께 처리하는 루프 밖 유틸리티다. 설정 스킬(fg-config), 상태를 직접 쓰지 않는 리포터·오케스트레이터(fg-status·fg-next·fg-doctor), 그리고 재귀 루프 밖의 일회성 유틸리티(fg-quick·fg-merge·fg-statusline)는 이 흐름에 들지 않아 생략했다.
+루프와 문서(`.forge/`)의 산출·소비 관계를 한눈에 본 다이어그램. 텍스트 흐름도는 [README](https://github.com/gyuha/forge/blob/main/README.ko.md#전체-흐름)에 있다. **루프 3단계의 재귀 흐름**과 거기 물린 `.forge/` 상태 파일, 그리고 그 흐름에 직접 관여하는 루프 밖 유틸리티(fg-cleanup·fg-loop·fg-adversarial-review·fg-drop·fg-learn)만 표시한다. 회고는 별도 단계가 아니라 봉인(fg-done) 안의 판정이므로 회고 로그와 승급 화살표가 fg-done에서 나간다. fg-learn은 무인 봉인이 미뤄 둔 승급을 `done/`에서 모아 사람과 함께 처리하는 루프 밖 유틸리티다. 설정 스킬(fg-config), 상태를 직접 쓰지 않는 리포터·오케스트레이터(fg-status·fg-next·fg-doctor), 그리고 재귀 루프 밖의 일회성 유틸리티(fg-quick·fg-merge·fg-statusline)는 이 흐름에 들지 않아 생략했다.
 
 ```mermaid
 flowchart LR
@@ -163,8 +161,6 @@ flowchart LR
     DONE -. 미뤄 둔 승급 · skipped·자동 회고 .-> LEARN[fg-learn<br/>일괄 승급 · 루프 밖]
     LEARN -.승급.-> CTX
     LEARN -.승급.-> ADR
-    MAP[fg-map<br/>유틸리티 · 루프 밖] -.작성.-> CB[(.forge/codebase/)]
-    CB -.그릴링 전 읽기.-> A
     CLEAN[fg-cleanup<br/>유틸리티 · 루프 밖] -.오래된 ADR 은퇴.-> ADRRET[(.forge/adr/retired/)]
     ADR -.그릴링 전 활성 집합 읽기.-> A
     LOOP[fg-loop<br/>goal 주도 · 루프 밖] -. 정지 체크·멤버십 .-> LOOPMD[(.forge/loop.md)]
@@ -173,7 +169,6 @@ flowchart LR
     style A fill:#e3f2fd,color:#1a1a1a
     style C fill:#ffe0b2,color:#1a1a1a
     style V fill:#fff9c4,color:#1a1a1a
-    style MAP fill:#e8f5e9,color:#1a1a1a
     style CLEAN fill:#e8f5e9,color:#1a1a1a
     style LOOP fill:#e8f5e9,color:#1a1a1a
     style AR fill:#e8f5e9,color:#1a1a1a

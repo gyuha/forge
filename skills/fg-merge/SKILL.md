@@ -110,7 +110,7 @@ Then it **removes `.forge/branch/<branch>/`** (and prunes an empty slashed paren
 
 **Warn-only, never rewritten**: after re-lettering a bumped ADR (its collision bump), the script greps the merge-changed **non-`.forge/` project files** (`git diff --name-only ORIG_HEAD..HEAD`, best-effort) for citations of the bumped ID by its old value and **warns** — outside `.forge/` an `ADR-<id>` citation can't be safely disambiguated, so the human rewrites it.
 
-**Not integrated** (persistent global exemptions — never branch-local; see [../fg-run/FORGE-ROOT.md](../fg-run/FORGE-ROOT.md)): **`.forge/config.json`**, **`.forge/codebase/`**, and **`.forge/rules/`**. Rules remain ordinary git-versioned project files, not branch-root task state.
+**Not integrated** (persistent global exemptions — never branch-local; see [../fg-run/FORGE-ROOT.md](../fg-run/FORGE-ROOT.md)): **`.forge/config.json`** and **`.forge/rules/`**. Rules remain ordinary git-versioned project files, not branch-root task state.
 
 ## The conflicts the script detects (exit 3 / 4) — and the one it cannot
 
@@ -177,7 +177,7 @@ run forge-merge.sh (bash) | forge-merge.js (no bash)   ← git-free integration,
 ## Document impact
 
 - Writes into the target `.forge/adr/`, `.forge/retro/`, `.forge/followups.md`, `.forge/CONTEXT.md`, `.forge/done/`, `.forge/backlog/`, `.forge/dropped/` (the integrated docs), and removes `.forge/branch/<branch>/` — all done by the script.
-- Does **not** touch `.forge/config.json` or `.forge/codebase/` (global exemptions). The **core script** does **not** run git (except a best-effort read-only `git diff` for the warn-only external-ref grep). The **skill** runs `git merge` in merge-and-integrate mode (`fg-merge <branch>`, default branch) without committing the integration, and commit/checkout/merge/commit in the `to` mode (`fg-merge to [<target>]`, from a feature branch) — never the script, and **never a push** in any mode (ADR `260717-10a`, ADR `261006-102435`).
+- Does **not** touch `.forge/config.json` or `.forge/rules/` (global exemptions). The **core script** does **not** run git (except a best-effort read-only `git diff` for the warn-only external-ref grep). The **skill** runs `git merge` in merge-and-integrate mode (`fg-merge <branch>`, default branch) without committing the integration, and commit/checkout/merge/commit in the `to` mode (`fg-merge to [<target>]`, from a feature branch) — never the script, and **never a push** in any mode (ADR `260717-10a`, ADR `261006-102435`).
 - The mechanical integration is `scripts/forge-merge.sh` / `.js` — this skill invokes it and routes; it does not hand-move files.
 
 For the ADR/CONTEXT formats, read `${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/skills/fg-ask/ADR-FORMAT.md` / `CONTEXT-FORMAT.md` (skill-relative `../fg-ask/`) — do not copy them here.

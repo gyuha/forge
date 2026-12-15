@@ -96,7 +96,7 @@ Monitor(command: "tail -n0 -F <state_dir>/events 2>/dev/null | grep --line-buffe
 - **`--line-buffered` is required, not cosmetic.** Without it, `grep`'s own output buffering holds matches until the buffer fills — the watch looks armed but delivers nothing. This is the worst failure shape: it appears to work and silently doesn't.
 - **`persistent: true`, not a `timeout_ms`.** `Monitor`'s timeout caps at 1 hour; the visual server's idle timeout is 4 hours. A timed watch would die first and leave the user clicking into a watch that is no longer there.
 
-**If `event_wake` is `false`** (Codex today), or `Monitor` errors when arming on a `true` host, fall back to the pre-watch behavior: skip this step, and **in the same message that shares the URL, say once** that on this host a confirmed choice does not wake you — press 확정, then send anything in the terminal (see The Loop, step 2). Say it once, at session start; The Loop's per-screen line covers each screen after that. This is a graceful degradation, the same pattern as `fg-map`/eco/tdd being absent — never a hard dependency.
+**If `event_wake` is `false`** (Codex today), or `Monitor` errors when arming on a `true` host, fall back to the pre-watch behavior: skip this step, and **in the same message that shares the URL, say once** that on this host a confirmed choice does not wake you — press 확정, then send anything in the terminal (see The Loop, step 2). Say it once, at session start; The Loop's per-screen line covers each screen after that. This is a graceful degradation, the same pattern as eco/tdd being absent — never a hard dependency.
 
 ## The Loop
 

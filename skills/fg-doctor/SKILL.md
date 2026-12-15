@@ -5,7 +5,7 @@ description: "A read-only integrity health check for forge — a deterministic s
 
 # fg-doctor — state & docs integrity health check (outside the loop)
 
-This is **not** a stage of the forge loop. It is an on-demand, **read-only** utility (like fg-status / fg-map) that answers a different question than fg-status: fg-status reports *"where am I"* (progress + the next step), fg-doctor reports *"is the state healthy"* (integrity violations). It is forge's answer to the harness-engineering `init.sh` health check (ADR-0019) — forge's state contract is hand-edited Markdown, so it can silently break, and nothing else actively verifies it.
+This is **not** a stage of the forge loop. It is an on-demand, **read-only** utility (like fg-status / fg-help) that answers a different question than fg-status: fg-status reports *"where am I"* (progress + the next step), fg-doctor reports *"is the state healthy"* (integrity violations). It is forge's answer to the harness-engineering `init.sh` health check (ADR-0019) — forge's state contract is hand-edited Markdown, so it can silently break, and nothing else actively verifies it.
 
 It **writes nothing** and **never auto-fixes** — it surveys, classifies each finding by severity, and prints an *actionable fix hint* per finding. The actual fix is the human's to make (via fg-quick / fg-ask). It **never auto-runs** — no other skill invokes it; you run it on demand.
 

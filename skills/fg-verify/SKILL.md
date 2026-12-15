@@ -5,9 +5,9 @@ description: Builds (or refreshes) a project-local verification skill, verify-<a
 
 # fg-verify — build a verification skill (outside the loop)
 
-This is **not** a stage of the forge loop (fg-ask → fg-run → fg-done). It is an **on-demand utility** — like fg-map and fg-agents — that produces a project asset the loop later uses: a **verification skill** (`verify-<app>`), a project-local skill that launches the user's app, drives it the way a user does, and captures evidence that a behavior works. fg-run's UAT is otherwise "show the human what to check and ask"; with a verification skill in place, the evidence can come from actually driving the app (ADR `261025-090138`).
+This is **not** a stage of the forge loop (fg-ask → fg-run → fg-done). It is an **on-demand utility** — like fg-agents — that produces a project asset the loop later uses: a **verification skill** (`verify-<app>`), a project-local skill that launches the user's app, drives it the way a user does, and captures evidence that a behavior works. fg-run's UAT is otherwise "show the human what to check and ask"; with a verification skill in place, the evidence can come from actually driving the app (ADR `261025-090138`).
 
-**This command builds the tool; it does not verify anything.** Running a verification is the UAT's job. One command covers both lifetimes of the tool: **create** when the project has none, **update** when it already has one (the same shape as fg-map's "write, or Update an existing map").
+**This command builds the tool; it does not verify anything.** Running a verification is the UAT's job. One command covers both lifetimes of the tool: **create** when the project has none, **update** when it already has one.
 
 **Adapted, not vendored.** The method is adapted from pstack's `create-verification-skill` and `maintain-verification-skill` (`cursor/plugins`, MIT, Copyright (c) 2026 Lauren Tan — see [`LICENSE`](./LICENSE)) and rewritten here for forge: the location, the single command, and "no PR" are forge decisions. Only the feature-map example under [`references/feature-map-example/`](./references/feature-map-example/) is kept byte-for-byte with upstream — it is the **single definition of the feature-map format**; never edit it, and never restate its contract here.
 

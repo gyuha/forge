@@ -18,7 +18,7 @@ description: forge의 결정론 스크립트 트윈(`scripts/forge-*.sh` + `.js`
 - **forge 루트는 하드코딩 금지** — `resolve-forge-root.{sh,js}`로 해석한다(기본 브랜치 `.forge/`, 그 외 `.forge/branch/<branch>/`, ADR-0011).
 - 스크립트 수는 의도적으로 작게 유지한다.
 
-## 테스트 규율 (TESTING.md — 변경 후 반드시)
+## 테스트 규율 (변경 후 반드시)
 - **동작 테스트 `*.test.sh`** — 임시 `.forge/` fixture에 시드하고 **exit code + 결과 파일 트리 + 값**을 단언한다. `FG*_IMPL=.../<name>.js`로 같은 테스트를 `.js`에도 재사용한다.
 - **패리티 테스트 `*.parity.test.sh`** — 같은 fixture에 `.sh`·`.js`를 둘 다 돌려 `diff -r`+exit code 동일함을 단언한다(진짜 drift 가드).
 - **패리티 ≠ 정확성.** 양 트윈이 똑같이 틀리면(both-wrong) 패리티는 통과하며 버그를 숨긴다(forge-status가 그랬다). 그러니 **동작 테스트가 값을 단언**해야 한다 — 패리티만 있는 스크립트에 로직을 더하면 값-단언 behavior 테스트를 함께 추가한다.

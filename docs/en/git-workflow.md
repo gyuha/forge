@@ -37,7 +37,7 @@ To understand branch operations you need to know what goes into git. Only the su
 
 The key asymmetry (ADR-0011): **the default branch's volatile state is never committed, but a feature branch's forge state is committed whole.** Because the paths are namespaced per branch (`.forge/branch/<branch>/`), two branches never write the same file, so `git merge` conflicts on forge state are eliminated at the source.
 
-Global persistent documents (`.forge/config.json`, `.forge/codebase/`, `.forge/rules/`) are tracked at top-level on both branches. Rules merge as ordinary git files; concurrent edits to the same rule can conflict.
+Global persistent documents (`.forge/config.json`, `.forge/rules/`) are tracked at top-level on both branches. Rules merge as ordinary git files; concurrent edits to the same rule can conflict.
 
 ## 4. Skill-by-skill git contact map
 
@@ -49,7 +49,7 @@ Where each skill touches git, at a glance:
 | fg-done | Never runs git. After sealing, if tracked docs (retro·ADR·CONTEXT) are uncommitted, it **reminds you to commit** |
 | fg-learn / fg-ask | Never runs git. They write tracked fuel (CONTEXT·ADR·retro), so committing is yours |
 | fg-run | Never runs git. It changes your code but **never forces a commit** |
-| fg-map / fg-agents | Never runs git. Their output (`.forge/codebase/` · Claude Code's `.claude/agents/`) is tracked → commit reminder. Codex-native agent materialization is not yet supported |
+| fg-agents | Never runs git. Its output (Claude Code's `.claude/agents/`) is tracked → commit reminder. Codex-native agent materialization is not yet supported |
 | fg-rules | Applies only adopted rules, instruction connections and necessary minimal ignore exceptions. Checks actual ignore behavior; never auto-stages, commits or pushes |
 | fg-drop | Never runs git. On a non-default branch a deletion shows up as a tracked change → you `commit` or `git restore` |
 | fg-doctor | Read-only. It only **detects an orphaned branch root** you forgot to integrate after `git merge` (A8) |

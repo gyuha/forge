@@ -42,11 +42,6 @@ formatter/linter configuration. Preserve the existing authority and delegation
 relationships. Inspect representative current source and tests, including
 exceptions to each apparent pattern. Exclude generated/vendor output and secrets.
 
-If `.forge/codebase/` exists, read only relevant map documents and check their
-claims against current files. Missing or stale maps do not block analysis.
-Do not invoke fg-map or change its output.
-
-- **fg-map** describes what the implementation currently does.
 - **fg-rules** proposes what future work should follow.
 - **CONTEXT.md** defines domain terms; **ADRs** explain decisions.
 
@@ -173,6 +168,6 @@ or prompt the user to run fg-ask. An unchanged run gets a one-line report.
 ## Boundaries
 
 Writes are limited to adopted `.forge/rules/` content and reviewed project
-instruction/ignore edits. Do not modify source code, maps, glossary, ADRs,
+instruction/ignore edits. Do not modify source code, glossary, ADRs,
 plan/run/STATUS, or other loop state. Do not add hooks, runtime enforcement,
 automatic re-analysis, or copies for every possible AI tool.

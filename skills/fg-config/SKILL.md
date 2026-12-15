@@ -50,8 +50,6 @@ A skill cannot switch the current session's model (`/model` is user-only), so th
 4. **Current-session adoption (state-driven)** — whenever the main session **observes `eco: true`** (this skill reporting/leaving it on, or any main-session skill reading it while working), read [`ECO.md`](./ECO.md) and adopt its output discipline for main-session prose; on `false`, drop it. Unavoidable limit: a brand-new session cannot self-adopt until the first eco-reading skill runs.
 5. **Task-end summary table** — at the points where a task ends (fg-run's handoff, fg-done's explicit single seal, batch/unattended paths), the prose handoff is **replaced** by the compact eco summary table defined in [`ECO.md`](./ECO.md) (ADR `260730-230321`).
 
-fg-map is out of scope — degrading map quality degrades design quality (ADR-0014).
-
 ### `tdd` — test-first default (ADR-0008)
 
 A team-shared default, not a per-task lock: fg-ask reads it as the default when asking, at the start of grilling, whether to build the task test-first, and records `<!-- tdd: on|off -->` on the plan; fg-run runs a plan test-first when its marker is on. Toggling takes effect on the **next** fg-ask — already-planned tasks keep their marker.
