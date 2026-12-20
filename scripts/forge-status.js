@@ -116,7 +116,7 @@ function emitJson() {
   let ledgerStat;
   try { ledgerStat = fs.lstatSync(ledger); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   if (ledgerStat && !ledgerStat.isFile()) throw Error('ledger is not a regular file');
-  const followups = ledgerStat ? require('./forge-followups.js').parse(fs.readFileSync(ledger, 'utf8')).map(e => ({...e, task: e.task === '-' ? null : Number(e.task), taken: e.taken === '-' ? null : Number(e.taken)})) : [];
+  const followups = ledgerStat ? require('./forge-followups.js').parse(fs.readFileSync(ledger, 'utf8')).map(e => ({...e, task: e.task === '-' ? null : Number(e.task), taken: e.taken === '-' ? null : Number(e.taken), bundle: e.bundle === '-' ? null : e.bundle})) : [];
   const counts = {};
   for (const location of ['active', 'backlog', 'executed', 'done']) counts[location] = tasks.filter(t => t.location === location).length;
   counts.quick = read(path.join(root, 'quick', 'LOG.md')).split('\n').filter(l => /^## /.test(l)).length;
@@ -155,3 +155,16 @@ process.stdout.write(lines.join('\n') + '\n');
 if (tableOnly) process.exit(0);
 
 process.stdout.write('\n' + footer + '\n');
+
+// Open follow-ups by bundle, in ledger order (ADR 261220-152351). A malformed
+// ledger is fg-doctor's/--json's to report; the human view just omits the line.
+try {
+  const ledger = path.join(root, 'followups.md');
+  const open = fs.existsSync(ledger) ? require('./forge-followups.js').parse(fs.readFileSync(ledger, 'utf8')).filter(e => e.status === 'open') : [];
+  if (open.length) {
+    const counts = new Map(); let unbundled = 0;
+    for (const e of open) { if (e.bundle === '-') unbundled++; else counts.set(e.bundle, (counts.get(e.bundle) || 0) + 1); }
+    const parts = [...counts].map(([b, n]) => `${b} ${n}`).concat(`unbundled ${unbundled}`);
+    process.stdout.write(`followups: open ${open.length} — ${parts.join(' · ')}\n`);
+  }
+} catch (error) { /* omit */ }

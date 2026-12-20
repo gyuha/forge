@@ -102,6 +102,10 @@ seed_followups_snapshots() {
 seed_followups_bad_snapshot() { seed_followups_snapshots "$1"; printf '<!-- followup: broken -->\n' >> "$1/.forge/branch/feat-x/retro/261020-120000-a.md"; }
 seed_followups_unicode() { seed_followups_only "$1"; sed -i.bak 's/source: alpha/source: 후속.후보-수집/' "$1/.forge/branch/feat-x/followups.md"; rm "$1/.forge/branch/feat-x/followups.md.bak"; }
 seed_followups_unterminated() { seed_followups_snapshots "$1"; printf 'Final body without newline' >> "$1/.forge/branch/feat-x/done/2026-01-01-a/run.md"; }
+seed_followups_bundle() { seed_followups_snapshots "$1"; for f in "$1/.forge/branch/feat-x/followups.md" "$1/.forge/branch/feat-x/done/2026-01-01-a/run.md" "$1/.forge/branch/feat-x/retro/261020-120000-a.md"; do sed -i.bak 's/| taken: 3 -->/| taken: 3 | bundle: docs-x -->/' "$f"; rm "$f.bak"; done; }
+seed_followups_bad_bundle() { seed_followups_only "$1"; sed -i.bak 's/| taken: - -->/| taken: - | bundle: a..b -->/' "$1/.forge/branch/feat-x/followups.md"; rm "$1/.forge/branch/feat-x/followups.md.bak"; }
+check 'followups bundle preserved through remap' seed_followups_bundle feat-x
+check 'followups bad bundle refuses' seed_followups_bad_bundle feat-x
 check 'followups unterminated body preservation' seed_followups_unterminated feat-x
 check 'followups snapshots remap' seed_followups_snapshots feat-x
 check 'followups snapshot validation before mutation' seed_followups_bad_snapshot feat-x
@@ -142,6 +146,18 @@ for runtime in bash node; do
   (cd "$D" && "$runtime" "$helper" collect --root .forge --file .forge/done/2026-01-01-a/run.md --file .forge/retro/261020-120000-a.md) >/dev/null 2>&1; rc=$?
   if [ "$rc" -eq 0 ] && grep -qF 'Literal task: 2 and taken: 3 stay unchanged.' "$D/.forge/done/2026-01-01-a/run.md" && grep -qF 'task: 6 | date: 2026-10-20 | status: taken | taken: 7' "$D/.forge/retro/261020-120000-a.md"; then echo "ok   - $runtime merged snapshots replay and prose preserved"
   else echo "FAIL - $runtime merged snapshots replay"; fails=$((fails+1)); fi
+  rm -rf "$D"
+  D=$(mktmp); seed_followups_bundle "$D"
+  (cd "$D" && "$runtime" "$script" feat-x) >/dev/null 2>&1; rc=$?
+  if [ "$rc" -eq 0 ] && grep -qF 'task: 6 | date: 2026-10-20 | status: taken | taken: 7 | bundle: docs-x -->' "$D/.forge/followups.md" &&
+     grep -qF 'task: 6 | date: 2026-10-20 | status: taken | taken: 7 | bundle: docs-x -->' "$D/.forge/retro/261020-120000-a.md" &&
+     grep -qF 'Open body' "$D/.forge/followups.md"; then echo "ok   - $runtime bundle kept through task remap"
+  else echo "FAIL - $runtime bundle kept through task remap"; fails=$((fails+1)); fi
+  rm -rf "$D"
+  D=$(mktmp); seed_followups_bad_bundle "$D"; cp -R "$D/.forge" "$D/before"
+  (cd "$D" && "$runtime" "$script" feat-x) >/dev/null 2>&1; rc=$?
+  if [ "$rc" -eq 4 ] && diff -r "$D/.forge" "$D/before" >/dev/null; then echo "ok   - $runtime bad bundle non-destructive gate"
+  else echo "FAIL - $runtime bad bundle non-destructive gate"; fails=$((fails+1)); fi
   rm -rf "$D"
   D=$(mktmp); seed_followups_same "$D"
   (cd "$D" && "$runtime" "$script" feat-x) >/dev/null 2>&1

@@ -24,9 +24,16 @@ references with the branch's task mapping. IDs, source slugs, and dates survive.
 <!-- followup: fu-012345abcdef | source: example-task | task: 7 | date: 2026-10-20 | status: open | taken: - -->
 - Add a regression check for the remaining retry case.
   Evidence: the timeout branch remains uncovered in the sealed run.
+
+<!-- followup: fu-0123456789ab | source: example-task | task: 7 | date: 2026-10-20 | status: open | taken: - | bundle: retry-coverage -->
+- Cover the backoff ceiling as well.
+  Evidence: same sealed run; only the first retry is asserted.
 ```
 
-The marker is one line, with exactly the shown field order and separators.
+The marker is one line, with exactly the shown field order and separators. The
+last field, `| bundle: <name>`, is optional and written only when set; a marker
+without it is the original six-field form, so a ledger with no bundles stays
+byte-identical.
 Field names and values are language-neutral; write the body in the user's
 language. Each entry's body continues until the next marker or EOF. Therefore
 candidate blocks in `run.md` or a retro MUST be the final section; never place
@@ -46,6 +53,12 @@ only and are never used to detect candidates.
 - `status`: exactly `open`, `taken`, or `dismissed`.
 - `taken`: a positive destination task number only when status is `taken`;
   otherwise `-`. It means planned, not executed or completed.
+- `bundle` (optional): the **follow-up bundle** — a human-readable topic name that
+  groups candidates across sources so one plan can take several of them (ADR
+  `261220-152351`). Same token rule as `source`; `bundle: -` reads as no bundle.
+  Not part of identity: replay never changes a ledger entry's bundle, `group` does.
+  Older plugin versions reject a seven-field marker, so mixed-version teams share
+  a ledger only after everyone has updated.
 
 ## Write and replay rules
 
@@ -57,8 +70,14 @@ bash "$FORGE_PLUGIN_ROOT/scripts/forge-followups.sh" add --source example-task -
 bash "$FORGE_PLUGIN_ROOT/scripts/forge-followups.sh" collect --file "$ROOT/run.md"
 bash "$FORGE_PLUGIN_ROOT/scripts/forge-followups.sh" take --id fu-012345abcdef --task 8
 bash "$FORGE_PLUGIN_ROOT/scripts/forge-followups.sh" dismiss --id fu-012345abcdef
+bash "$FORGE_PLUGIN_ROOT/scripts/forge-followups.sh" add --source example-task --task 7 --bundle retry-coverage --text 'Cover the backoff ceiling.'
+bash "$FORGE_PLUGIN_ROOT/scripts/forge-followups.sh" group --bundle retry-coverage --id fu-012345abcdef --id fu-0123456789ab
+bash "$FORGE_PLUGIN_ROOT/scripts/forge-followups.sh" take --id fu-012345abcdef --id fu-0123456789ab --task 8
 ```
 
+`take`, `dismiss`, and `group` accept repeated `--id` and are all-or-nothing:
+every ID is validated (known, and for `take`/`dismiss` not already terminal)
+before any entry changes. `group --bundle -` removes the bundle.
 `add` accepts `--id` to reuse an existing ID. `collect` accepts repeated `--file`
 arguments for marked run/retro material. `list` reads the canonical ledger.
 Resolve `$ROOT` through FORGE-ROOT and `$FORGE_PLUGIN_ROOT` through `core/HOST.md`;
@@ -91,6 +110,14 @@ and retain a short reason in the body. A terminal entry remains in the ledger.
    mode, and fg-done all use checkpoint 3 for each task. A skipped retro or an
    auto retro never skips recording candidates.
 
+**Bundle assignment (every checkpoint above).** Before writing a new candidate,
+read the open bundle names already in the ledger. If the candidate fits one,
+reuse that exact name; if two or more candidates from the same task share a
+topic no open bundle covers, give them a new short kebab-case name; otherwise
+leave the candidate unbundled. Never create a one-member bundle. Unattended seals
+follow the same rule, so a topic can still split under two names; fg-status's
+`followups:` line shows every open bundle, and a human merges them with `group`.
+
 The script parses explicit markers only. It cannot discover semantic candidates
 under arbitrary old headings; that is the calling skill's bounded inspection
 of the task being sealed. There is no automatic whole-history migration.
@@ -104,6 +131,14 @@ that write succeeds, run `take --id ID --task N`. If planning is abandoned,
 leave the entry open. If the update fails, keep the plan and report/retry the
 ledger update; do not create a second plan. On resume, match `followup-id` in
 existing plans before allocating a new task.
+
+**Taking a bundle.** When the user names a bundle, gather its open members, tell
+in one line which members are already taken or dismissed (they are not planned
+again), and grill the open ones as **one** plan. Grilling may leave a member
+out; it stays open in the bundle. Write one `<!-- followup-id: … -->` line per
+member the plan takes, save the plan, then run a single `take` with every one of
+those IDs and the new task number. Take by the IDs written in the plan, never by
+bundle name: a candidate added to the bundle after grilling was never grilled.
 
 For a split, link `taken` to the first part and list the remaining part numbers
 in the body. For an already-taken candidate, show its linked task instead of

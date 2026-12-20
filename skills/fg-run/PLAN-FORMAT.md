@@ -8,7 +8,7 @@ Documents are written in the user's language; the headings below are canonical E
 
 ```md
 <!-- forge-slug: {task-slug} -->
-<!-- followup-id: fu-012345abcdef -->  {optional — selected candidate; see FOLLOWUPS-FORMAT}
+<!-- followup-id: fu-012345abcdef -->  {optional, repeatable — one line per candidate taken (a bundle takes several); see FOLLOWUPS-FORMAT}
 <!-- task: N -->                       {assigned by fg-ask at creation — see Rules}
 <!-- retro-hint: optional -->          {optional, omit by default — see Rules}
 <!-- priority: high|medium|low -->     {optional, default medium — see Rules}
@@ -51,7 +51,8 @@ Documents are written in the user's language; the headings below are canonical E
 - **Transcription mapping from the grilling agreement** — refined terms → Source of truth Glossary terms, hard-to-reverse decisions → ADR links, agreed units of work → slices (+ completion criteria), what was decided not to do this time → Non-goals.
 
 A plan started from a ledger candidate carries `followup-id` per
-[../fg-learn/FOLLOWUPS-FORMAT.md](../fg-learn/FOLLOWUPS-FORMAT.md). Save the plan
+[../fg-learn/FOLLOWUPS-FORMAT.md](../fg-learn/FOLLOWUPS-FORMAT.md) — one line per
+candidate, so a plan that takes a follow-up bundle repeats the marker. Save the plan
 before marking the ledger entry taken; the marker makes interrupted updates recoverable.
 
 ## Fix-forward eval rule (persistent regression check)

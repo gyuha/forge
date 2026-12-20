@@ -134,7 +134,7 @@ fg-agenda ──질문 하나──▶ (fg-ask의 그릴링) ──▶ "결정�
 | `fg-debug` | 유틸리티 | 어려운 버그의 대화형 진단 규율(mattpocock/skills의 diagnosing-bugs vendoring, MIT) — 진단 전용; 활성 실패 작업은 fg-run으로 복귀하고, 독립 진단만 fg-quick 또는 승인된 fix plan으로 갈린다. red 명령은 영속할 때만 eval이며, 원본 캡처는 리포 밖에 두고 모든 종료 경로에서 임시 산출물을 정리한다. 무인 주행에선 항상 skip |
 | `fg-verify` | 유틸리티 | 앱을 사용자처럼 띄우고 조작해 동작을 증명하는 프로젝트 전용 검증 스킬 `verify-<app>`(기동·건강 점검·기능 구동·증거·정리 + 증명할 수 있는 사용자 경로의 기능 지도)을 만들거나 갱신한다 — 검증을 직접 하는 게 아니라 fg-run UAT가 쓸 도구를 만든다. 스킬은 `.claude/skills/`(커밋), 증거는 자체-ignore `.forge/verify/`. UAT는 스킬 파일을 직접 읽으므로 재시작 불필요; 무인 주행은 이 명령을 실행하지 않음 |
 
-후속 후보는 `.forge/followups.md`에 출처·날짜·상태와 함께 보존됩니다. `fg-ask`에서 계획으로 채택하면 새 task 번호로 연결됩니다. 외부 도구는 `forge-status.sh --json` 또는 `forge-status.js --json`으로 전체 작업과 후보를 읽을 수 있습니다.
+후속 후보는 `.forge/followups.md`에 출처·날짜·상태와 함께 보존됩니다. `fg-ask`에서 계획으로 채택하면 새 task 번호로 연결됩니다. 후보에는 **후속 묶음**(출처와 상관없는 주제 이름)을 달 수 있어, `fg-status`가 묶음별 open 개수를 보여 주고 `fg-ask`를 묶음 이름으로 시작하면 그 묶음의 open 후보를 작업 하나로 계획합니다. 외부 도구는 `forge-status.sh --json` 또는 `forge-status.js --json`으로 전체 작업과 후보를 읽을 수 있습니다.
 
 스킬별 상세 — 입력·출력·다음 단계, 트리거, 근거 ADR — 은 **[docs/skills.md](./docs/skills.md)** 에 있다. `fg-ask`가 루프의 진입점이며("forge 시작", "새 작업", "계획 다듬자" 등에서 트리거), 유틸리티는 각자 고유 발화로 트리거되는 온디맨드 스킬이다.
 

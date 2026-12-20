@@ -226,8 +226,11 @@ validate_followups() {
       gsub(/\r/, "")
       if (index($0,"<!-- followup:")) {
         flush()
-        if ($0 !~ /^<!-- followup: fu-[a-f0-9]+ \| source: [^[:space:]|<>\/\\]+ \| task: ([1-9][0-9]*|-) \| date: [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] \| status: (open|taken|dismissed) \| taken: ([1-9][0-9]*|-) -->$/) fail("invalid-followups")
-        split($0,a," [|] ")
+        if ($0 !~ /^<!-- followup: fu-[a-f0-9]+ \| source: [^[:space:]|<>\/\\]+ \| task: ([1-9][0-9]*|-) \| date: [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] \| status: (open|taken|dismissed) \| taken: ([1-9][0-9]*|-)( \| bundle: [^[:space:]|<>\/\\]+)? -->$/) fail("invalid-followups")
+        nf=split($0,a," [|] ")
+        # Optional trailing bundle field (ADR 261220-152351): kept as-is, never remapped.
+        bsfx=""
+        if(nf==7) { bun=a[7]; sub(/^bundle: /,"",bun); sub(/ -->$/,"",bun); if(bun!="-" && (bun ~ /^\./ || index(bun,".."))) fail("invalid-followups"); if(bun!="-") bsfx=" | bundle: " bun }
         source=a[2]; sub(/^source: /,"",source)
         if(source ~ /^\./ || index(source,"..")) fail("invalid-followups")
         id=a[1]; sub(/^<!-- followup: /,"",id)
@@ -237,7 +240,7 @@ validate_followups() {
         taken=a[6]; sub(/^taken: /,"",taken); sub(/ -->$/,"",taken)
         if ((state=="taken") != (taken!="-")) fail("invalid-followups")
         if(side=="source") { if(task in mapping) task=mapping[task]; if(taken in mapping) taken=mapping[taken] }
-        block=a[1] " | " a[2] " | task: " task " | " a[4] " | " a[5] " | taken: " taken " -->\n"
+        block=a[1] " | " a[2] " | task: " task " | " a[4] " | " a[5] " | taken: " taken bsfx " -->\n"
       } else if(id!="") block=block $0 "\n"
       else headers[side]=headers[side] $0 "\n"
     }

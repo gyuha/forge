@@ -121,10 +121,10 @@ emit_json() {
   ledger="$(bash "$SCRIPT_DIR/forge-followups.sh" list --root "$root")" || return 1
   followups="$(printf '%s' "$ledger" | LC_ALL=C awk '
     function quote(s, i,c,o) { o="\""; for(i=1;i<=length(s);i++){c=substr(s,i,1); if(c=="\\")o=o "\\\\"; else if(c=="\"")o=o "\\\""; else if(c in esc)o=o esc[c]; else o=o c} return o "\"" }
-    function emit() { if(!id)return; sub(/^[[:space:]]+/,"",body); sub(/[[:space:]]+$/,"",body); printf "%s{\"id\":%s,\"source\":%s,\"task\":%s,\"date\":%s,\"status\":%s,\"taken\":%s,\"body\":%s}",sep,quote(id),quote(source),(task=="-"?"null":task),quote(date),quote(status),(taken=="-"?"null":taken),quote(body); sep="," }
+    function emit() { if(!id)return; sub(/^[[:space:]]+/,"",body); sub(/[[:space:]]+$/,"",body); printf "%s{\"id\":%s,\"source\":%s,\"task\":%s,\"date\":%s,\"status\":%s,\"taken\":%s,\"bundle\":%s,\"body\":%s}",sep,quote(id),quote(source),(task=="-"?"null":task),quote(date),quote(status),(taken=="-"?"null":taken),(bundle=="-"?"null":quote(bundle)),quote(body); sep="," }
     BEGIN { for(i=1;i<32;i++)esc[sprintf("%c",i)]=sprintf("\\u%04x",i); printf "[" }
     {gsub(/\r/,"")}
-    /^<!-- followup:/ { emit(); split($0,a," \\| "); id=a[1]; sub(/^<!-- followup: /,"",id); source=a[2];sub(/^source: /,"",source);task=a[3];sub(/^task: /,"",task);date=a[4];sub(/^date: /,"",date);status=a[5];sub(/^status: /,"",status);taken=a[6];sub(/^taken: /,"",taken);sub(/ -->$/,"",taken);body="";next }
+    /^<!-- followup:/ { emit(); split($0,a," \\| "); id=a[1]; sub(/^<!-- followup: /,"",id); source=a[2];sub(/^source: /,"",source);task=a[3];sub(/^task: /,"",task);date=a[4];sub(/^date: /,"",date);status=a[5];sub(/^status: /,"",status);taken=a[6];sub(/^taken: /,"",taken);sub(/ -->$/,"",taken);bundle="-";if(7 in a && a[7]!=""){bundle=a[7];sub(/^bundle: /,"",bundle);sub(/ -->$/,"",bundle)};delete a;body="";next }
     id {body=body $0 "\n"}
     END {emit();print "]"}')"
   [ -d "$root" ] && exists=true
@@ -296,3 +296,23 @@ if [ -f "$root/loop.md" ]; then
 fi
 echo ""
 echo "$footer"
+
+# Open follow-ups by bundle, in ledger order (ADR 261220-152351). A malformed
+# ledger is fg-doctor's/--json's to report; the human view just omits the line.
+if ledger_text="$(bash "$SCRIPT_DIR/forge-followups.sh" list --root "$root" 2>/dev/null)"; then
+  printf '%s\n' "$ledger_text" | awk '
+    /^<!-- followup:/ {
+      n=split($0,a," [|] "); st=a[5]; sub(/^status: /,"",st)
+      if(st!="open") next
+      b="-"; if(n==7){ b=a[7]; sub(/^bundle: /,"",b); sub(/ -->\r?$/,"",b) }
+      open++
+      if(b=="-") { unb++; next }
+      if(!(b in cnt)) order[++k]=b
+      cnt[b]++
+    }
+    END {
+      if(!open) exit
+      s=""; for(i=1;i<=k;i++) s=s order[i] " " cnt[order[i]] " · "
+      printf "followups: open %d — %sunbundled %d\n", open, s, unb+0
+    }'
+fi

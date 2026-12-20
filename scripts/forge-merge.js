@@ -181,7 +181,7 @@ function planTaskRemap() {
   return { assignments, mapping };
 }
 const taskRemap = planTaskRemap();
-const followupPattern = /^<!-- followup: (fu-[a-f0-9]{12}) \| source: ([^\s|<>/\\]+) \| task: ([1-9][0-9]*|-) \| date: ([0-9]{4}-[0-9]{2}-[0-9]{2}) \| status: (open|taken|dismissed) \| taken: ([1-9][0-9]*|-) -->$/;
+const followupPattern = /^<!-- followup: (fu-[a-f0-9]{12}) \| source: ([^\s|<>/\\]+) \| task: ([1-9][0-9]*|-) \| date: ([0-9]{4}-[0-9]{2}-[0-9]{2}) \| status: (open|taken|dismissed) \| taken: ([1-9][0-9]*|-)(?: \| bundle: ([^\s|<>/\\]+))? -->$/;
 function parseFollowups(file, mapping) {
   if (!exists(file)) return { header: '', entries: [] };
   if (!fs.lstatSync(file).isFile()) die('GATE_CONFLICT invalid-followups-file — human resolves', 4);
@@ -190,9 +190,12 @@ function parseFollowups(file, mapping) {
   for (const line of lines) {
     if (line.includes('<!-- followup:')) {
       const m = line.match(followupPattern);
-      if (!m || m[2].startsWith('.') || m[2].includes('..') || (m[5] === 'taken') !== (m[6] !== '-')) die('GATE_CONFLICT invalid-followups — human resolves', 4);
+      const badBundle = m && m[7] !== undefined && m[7] !== '-' && (m[7].startsWith('.') || m[7].includes('..'));
+      if (!m || m[2].startsWith('.') || m[2].includes('..') || badBundle || (m[5] === 'taken') !== (m[6] !== '-')) die('GATE_CONFLICT invalid-followups — human resolves', 4);
       const task = mapping.get(m[3]) || m[3], taken = mapping.get(m[6]) || m[6];
-      current = { id: m[1], lines: [`<!-- followup: ${m[1]} | source: ${m[2]} | task: ${task} | date: ${m[4]} | status: ${m[5]} | taken: ${taken} -->`] };
+      // The optional bundle field travels unchanged; only task references are remapped.
+      const bundle = m[7] !== undefined && m[7] !== '-' ? ` | bundle: ${m[7]}` : '';
+      current = { id: m[1], lines: [`<!-- followup: ${m[1]} | source: ${m[2]} | task: ${task} | date: ${m[4]} | status: ${m[5]} | taken: ${taken}${bundle} -->`] };
       entries.push(current);
     } else if (current) current.lines.push(line); else header.push(line);
   }

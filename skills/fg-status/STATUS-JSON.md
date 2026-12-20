@@ -65,7 +65,9 @@ Both content strings normalize CRLF to LF and omit trailing newlines.
 ## Follow-up objects
 
 Each entry has string `id`, `source`, `date`, `status`, `body`; nullable integer
-`task` and `taken`. Marker `-` becomes null. `status` is `open`, `taken`, or
+`task` and `taken`; and nullable string `bundle`, the follow-up bundle name, null
+when the marker has no `bundle` field (or `bundle: -`). Marker `-` becomes null.
+`bundle` is an added key, so `schemaVersion` stays `1`. `status` is `open`, `taken`, or
 `dismissed`; `taken` identifies the destination task only for the taken state.
 `body` preserves Markdown, normalized line endings, with outer whitespace trimmed.
 The shared follow-up parser validates markers before output; its canonical format

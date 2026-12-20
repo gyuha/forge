@@ -31,7 +31,7 @@
 | `fg-debug` | 진단 유틸리티(루프 밖) | 어려운 버그의 대화형 진단 규율 — diagnosing-bugs vendoring(MIT); red를 낼 수 있는 피드백 루프 구축·재현·최소화·가설 순위화, 진단 전용(수정은 루프의 것) | 버그 리포트 + 프로젝트 워킹 트리 | 활성 실패면 기존 fg-run 복귀; 독립 진단이면 trivial은 fg-quick, non-trivial은 승인된 `.forge/backlog/*.md`; red 명령은 영속할 때만 eval, 원본 캡처는 리포 밖에서 전 종료 cleanup | `fg-run`(활성 실패 복귀 또는 승인된 fix plan 실행) |
 | `fg-verify` | 생성 유틸리티(루프 밖) | 앱을 사용자처럼 띄우고 조작해 동작을 증명하는 프로젝트 전용 **검증 스킬** `verify-<app>`을 생성(없을 때 — 리포 인터뷰·생성·기능 지도 시드·자기 증명)하거나 갱신(있을 때 — 색인 정리·소스 웨이브·실구동 패스·clean/changed/blocked 판정). pstack 개념 각색(MIT). 검증을 실행하지 않고 UAT가 쓸 도구를 만든다; UAT는 스킬 파일을 읽으므로 재시작 불필요, 무인 주행은 실행 안 함 | 코드베이스 + 실행 가능한 앱 | `.claude/skills/verify-<app>/`(커밋; Codex는 `.codex/skills/` 심볼릭 링크) + 증명 증거 `.forge/verify/<run>/<시각>/`(시도마다 새 디렉터리·자체-ignore·전역 예외) | — (UAT가 같은 세션에서 바로 활용) |
 
-후속 후보는 `fg-learn`과 모든 봉인 경로에서 `.forge/followups.md`에 저장하며, `fg-ask`는 계획 저장 후 후보를 `taken`과 새 task 번호로 연결한다. `fg-status --json`은 외부 도구를 위한 전체 작업·루프·후속 후보 JSON을 출력한다. [후속 후보와 외부 상태 조회](./state-contract.md#followups)를 참고한다.
+후속 후보는 `fg-learn`과 모든 봉인 경로에서 `.forge/followups.md`에 저장하며, `fg-ask`는 계획 저장 후 후보를 `taken`과 새 task 번호로 연결한다. 같은 주제의 후보는 **후속 묶음**으로 묶여 묶음 이름 하나로 계획할 수 있다. `fg-status --json`은 외부 도구를 위한 전체 작업·루프·후속 후보 JSON을 출력한다. [후속 후보와 외부 상태 조회](./state-contract.md#followups)를 참고한다.
 
 ## 핸드오프 표 — 모든 다음 단계 안내의 공통 형태
 

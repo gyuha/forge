@@ -62,4 +62,46 @@ try {
 
  }
  assert.equal(snapshots[0],snapshots[1]);console.log('PASS followups: twins, lazy storage, state transitions, atomic validation, gate-first collection, exact retro, duplicate seal');
+ // Follow-up bundles (ADR 261220-152351): optional trailing `| bundle:` field.
+ const A='fu-aaaaaaaaaaa1', B='fu-bbbbbbbbbbb2', C='fu-ccccccccccc3';
+ const m=(i,extra='')=>`<!-- followup: ${i} | source: sample | task: 1 | date: 2026-10-20 | status: open | taken: -${extra} -->`;
+ const legacy=`# Follow-ups\n\n${m(A)}\n- first\n\n${m(B)}\n- second\n\n${m(C)}\n- third\n`;
+ const bundleSnapshots=[];
+ for(const runtime of ['sh','js']) {
+  const cwd=path.join(tmp,'bundle-'+runtime);fs.mkdirSync(path.join(cwd,'.forge'),{recursive:true});
+  const run=(args,code=0)=>{const r=cp.spawnSync(runtime==='sh'?'bash':'node',[path.join(here,`forge-followups.${runtime}`),args[0],'--root','.forge',...args.slice(1)],{cwd,encoding:'utf8'});assert.equal(r.status,code,`${runtime} ${args.join(' ')}: ${r.stdout} ${r.stderr}`);return r;};
+  const ledger=path.join(cwd,'.forge/followups.md'), read=()=>fs.readFileSync(ledger,'utf8');
+  fs.writeFileSync(ledger,legacy);
+  // A legacy 6-field ledger is byte-identical after list and a no-op collect.
+  run(['list']);run(['collect','--file',ledger]);assert.equal(read(),legacy,`${runtime}: legacy ledger rewritten`);
+  // group sets the field on the named entries only.
+  run(['group','--bundle','docs-numbers','--id',A,'--id',C]);
+  assert.equal(read(),legacy.replace(m(A),m(A,' | bundle: docs-numbers')).replace(m(C),m(C,' | bundle: docs-numbers')),`${runtime}: group changed more than the marker lines`);
+  // A 7-field ledger round-trips unchanged.
+  let before=read();run(['collect','--file',ledger]);assert.equal(read(),before);
+  // Replay never overwrites the ledger's bundle (ledger wins, like status).
+  const incoming=path.join(cwd,'incoming.md');fs.writeFileSync(incoming,`${m(A,' | bundle: other')}\n- first\n\n${m(B,' | bundle: -')}\n- second\n`);
+  run(['collect','--file',incoming]);assert.equal(read(),before);
+  // Invalid bundle tokens and unknown IDs are rejected atomically.
+  for(const bad of ['../x','.hidden','a..b','a/b','a\\b','two words','a|b','a>b','']) run(['group','--bundle',bad,'--id',A],6);
+  run(['group','--bundle','x','--id',A,'--id','fu-000000000009'],6);assert.equal(read(),before);
+  run(['group','--bundle','x'],6);
+  // take accepts several IDs and is all-or-nothing.
+  run(['take','--id',A,'--id','fu-000000000009','--task','5'],6);assert.equal(read(),before);
+  run(['take','--id',A,'--id',C,'--task','5']);
+  assert(read().includes(`${A} | source: sample | task: 1 | date: 2026-10-20 | status: taken | taken: 5 | bundle: docs-numbers -->`));
+  assert(read().includes(`${C} | source: sample | task: 1 | date: 2026-10-20 | status: taken | taken: 5 | bundle: docs-numbers -->`));
+  before=read();run(['take','--id',A,'--id',B,'--task','6'],6);assert.equal(read(),before,`${runtime}: partial take`);
+  // `--bundle -` clears the field back to the 6-field form.
+  run(['group','--bundle','-','--id',C]);assert(read().includes(`${C} | source: sample | task: 1 | date: 2026-10-20 | status: taken | taken: 5 -->`));
+  // add --bundle writes the 7-field form; a `bundle: -` marker is read as no bundle.
+  run(['add','--id','fu-ddddddddddd4','--source','sample','--task','1','--date','2026-10-20','--bundle','og-image','--text','fourth']);
+  assert(read().includes('fu-ddddddddddd4 | source: sample | task: 1 | date: 2026-10-20 | status: open | taken: - | bundle: og-image -->'));
+  run(['add','--source','sample','--bundle','a/b','--text','bad'],6);
+  fs.writeFileSync(incoming,`${m('fu-eeeeeeeeeee5',' | bundle: -')}\n- fifth\n`);run(['collect','--file',incoming]);
+  assert(read().includes(`${m('fu-eeeeeeeeeee5')}\n- fifth`));
+  for(const malformed of [' | bundle: a b',' | bundle: ',' | bundle: x | extra: y',' | bundel: x']) {fs.writeFileSync(incoming,`${m('fu-fffffffffff6',malformed)}\n- bad\n`);before=read();run(['collect','--file',incoming],6);assert.equal(read(),before,`${runtime}: accepted ${malformed}`);}
+  bundleSnapshots.push(read());
+ }
+ assert.equal(bundleSnapshots[0],bundleSnapshots[1]);console.log('PASS followups bundles: legacy byte-preservation, group, 7-field round-trip, replay keeps ledger bundle, multi-ID atomic take, twins');
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}
